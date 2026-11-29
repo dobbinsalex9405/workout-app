@@ -1,12 +1,13 @@
 import Dexie, { type Table } from 'dexie';
-import type { Exercise, Muscle, Plan, SetEntry, Workout } from './types';
-import { SEED } from './seed';
+import type { BodyWeight, Exercise, Muscle, Plan, SetEntry, Workout } from './types';
+import { BODYWEIGHT_NAMES, SEED } from './seed';
 
 class AppDB extends Dexie {
   exercises!: Table<Exercise, number>;
   workouts!: Table<Workout, number>;
   sets!: Table<SetEntry, number>;
   plans!: Table<Plan, number>;
+  bodyweights!: Table<BodyWeight, number>;
 
   constructor() {
     super('workout-app');
@@ -16,6 +17,7 @@ class AppDB extends Dexie {
       sets: '++id, workoutId, exerciseId, ts',
       plans: '++id, createdAt',
     });
+    this.version(2).stores({ bodyweights: '++id, ts' });
   }
 }
 
@@ -27,6 +29,7 @@ export async function initDB() {
   await migrateSeedV3();
   await addMissingSeeds('seed.v4');
   await migratePRsV2();
+  await migrateBodyweightV1();
   // One-time: seed "My exercises" with everything already in a plan or with logged sets.
   if (!localStorage.getItem('mine.v1')) {
     const used = new Set<number>([...(await db.plans.toArray()).flatMap((p) => p.exerciseIds), ...((await db.sets.orderBy('exerciseId').uniqueKeys()) as number[])]);
@@ -121,36 +124,90 @@ async function migrateSeedV3() {
 /** One-time: re-mark past PRs so only new heaviest weights count (older builds also flagged e1RM and set volume). */
 async function migratePRsV2() {
   if (localStorage.getItem('prs.v2')) return;
+  await recomputePRs();
+  localStorage.setItem('prs.v2', '1');
+}
+
+/** Re-mark every PR from scratch: a new heaviest (added, for body-weight sets) weight per exercise. */
+export async function recomputePRs() {
   await db.transaction('rw', db.sets, async () => {
     const all = (await db.sets.toArray()).sort((a, b) => a.ts - b.ts);
     const best = new Map<number, number>();
     const seen = new Set<number>();
     for (const s of all) {
       let prs: string[] = [];
-      const working = s.type !== 'warmup' && s.reps >= 1;
+      const working = s.type !== 'warmup' && s.reps >= 1 && s.parent == null;
       if (working) {
-        const b = best.get(s.exerciseId) ?? 0;
-        if (seen.has(s.exerciseId) && s.weight > 0 && s.weight > b + 0.01) prs = ['Weight'];
-        best.set(s.exerciseId, Math.max(b, s.weight));
+        const added = s.weight - (s.bw ?? 0);
+        const b = best.get(s.exerciseId) ?? -Infinity;
+        if (seen.has(s.exerciseId) && (s.bw != null || s.weight > 0) && added > b + 0.01) prs = ['Weight'];
+        best.set(s.exerciseId, Math.max(b, added));
         seen.add(s.exerciseId);
       }
       const old = s.prs ?? [];
       if (old.length !== prs.length || old.some((k, i) => k !== prs[i])) await db.sets.update(s.id!, { prs });
     }
   });
-  localStorage.setItem('prs.v2', '1');
+}
+
+/* ---------- Body weight ---------- */
+
+export const latestBodyWeight = async () => (await db.bodyweights.orderBy('ts').last())?.kg;
+
+/**
+ * Sets logged on an exercise before it was a body-weight exercise hold only the added weight.
+ * They're marked bw: 0 and filled in with your body weight once you log one, so their totals
+ * line up with new sets (and the fatigue model, e1RM and volume stay comparable).
+ */
+async function backfillBodyweightSets(kg: number) {
+  await db.transaction('rw', db.sets, async () => {
+    await db.sets.filter((s) => s.bw === 0).modify((s) => {
+      s.weight += kg;
+      s.bw = kg;
+    });
+  });
+}
+
+export async function logBodyWeight(kg: number, ts = Date.now()) {
+  await db.bodyweights.add({ ts, kg });
+  await backfillBodyweightSets(kg);
+}
+
+/** Switch an exercise between resistance and body weight. Its past sets keep their total load. */
+export async function setExerciseLoad(id: number, bodyweight: boolean, recompute = true) {
+  await db.exercises.update(id, { load: bodyweight ? 'bodyweight' : undefined });
+  if (bodyweight) {
+    await db.sets.where('exerciseId').equals(id).filter((s) => s.bw == null).modify({ bw: 0 });
+    const kg = await latestBodyWeight();
+    if (kg) await backfillBodyweightSets(kg);
+  } else {
+    await db.sets.where('exerciseId').equals(id).modify((s) => {
+      delete s.bw;
+    });
+  }
+  if (recompute) await recomputePRs();
+}
+
+/** One-time: mark built-in body-weight exercises (pull-ups, dips, push-ups, core…). Your own exercises are left alone. */
+async function migrateBodyweightV1() {
+  if (localStorage.getItem('bw.v1')) return;
+  const targets = await db.exercises.filter((e) => !e.custom && !e.load && BODYWEIGHT_NAMES.has(e.name)).toArray();
+  for (const e of targets) await setExerciseLoad(e.id!, true, false);
+  if (targets.length) await recomputePRs();
+  localStorage.setItem('bw.v1', '1');
 }
 
 export async function exportJSON(): Promise<string> {
-  const [exercises, workouts, sets, plans] = await Promise.all([db.exercises.toArray(), db.workouts.toArray(), db.sets.toArray(), db.plans.toArray()]);
-  return JSON.stringify({ app: 'workout-app', version: 1, exportedAt: Date.now(), exercises, workouts, sets, plans }, null, 2);
+  const [exercises, workouts, sets, plans, bodyweights] = await Promise.all([db.exercises.toArray(), db.workouts.toArray(), db.sets.toArray(), db.plans.toArray(), db.bodyweights.toArray()]);
+  return JSON.stringify({ app: 'workout-app', version: 1, exportedAt: Date.now(), exercises, workouts, sets, plans, bodyweights }, null, 2);
 }
 
 export async function importJSON(text: string) {
   const data = JSON.parse(text);
   if (data?.app !== 'workout-app') throw new Error('Not a MyoForge backup file');
-  await db.transaction('rw', [db.exercises, db.workouts, db.sets, db.plans], async () => {
-    await Promise.all([db.exercises.clear(), db.workouts.clear(), db.sets.clear(), db.plans.clear()]);
+  await db.transaction('rw', [db.exercises, db.workouts, db.sets, db.plans, db.bodyweights], async () => {
+    await Promise.all([db.exercises.clear(), db.workouts.clear(), db.sets.clear(), db.plans.clear(), db.bodyweights.clear()]);
+    await db.bodyweights.bulkPut(data.bodyweights ?? []);
     await db.exercises.bulkPut(data.exercises ?? []);
     await db.workouts.bulkPut(data.workouts ?? []);
     await db.sets.bulkPut(data.sets ?? []);

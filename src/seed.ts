@@ -14,7 +14,17 @@ export const GROUP_DEFAULT: Record<string, Muscle[]> = {
 
 const X = (group: string, name: string, primary: Muscle[], secondary: Muscle[] = []): Exercise => ({ name, group, primary, secondary });
 
-export const SEED: Exercise[] = [
+/** Exercises where you move your own body: logged as body weight + optional added weight. */
+export const BODYWEIGHT_NAMES = new Set([
+  'Push-Up', 'Dip', 'Pull-Up', 'Chin-Up', 'Back Extension', 'Plank', 'Hanging Leg Raise', 'Ab Wheel', 'Russian Twist',
+  'Incline Push-Up', 'Deficit Push-Up', 'Neutral-Grip Pull-Up', 'Assisted Pull-Up', 'Inverted Row', 'Sissy Squat',
+  'Nordic Hamstring Curl', 'Glute-Ham Raise', 'Handstand Push-Up', 'Pike Push-Up', 'Bench Dip', 'Diamond Push-Up',
+  'Dead Hang', 'Crunch', 'Decline Crunch', "Captain's Chair Leg Raise", 'Lying Leg Raise', 'Reverse Crunch',
+  'Bicycle Crunch', 'Side Plank', 'Dead Bug', 'Hollow Hold', 'Mountain Climber', 'Dragon Flag', 'Toes-to-Bar',
+  'Superman', 'Copenhagen Plank',
+]);
+
+const RAW: Exercise[] = [
   // Chest
   X('Chest', 'Bench Press', ['chest'], ['frontDelts', 'triceps']),
   X('Chest', 'Incline Bench Press', ['chest', 'frontDelts'], ['triceps']),
@@ -199,3 +209,5 @@ export const SEED: Exercise[] = [
   X('Core', 'Superman', ['lowerBack'], ['glutes']),
   X('Core', 'Copenhagen Plank', ['adductors'], ['obliques']),
 ];
+
+export const SEED: Exercise[] = RAW.map((e) => (BODYWEIGHT_NAMES.has(e.name) ? { ...e, load: 'bodyweight' as const } : e));

@@ -596,3 +596,18 @@ p.fatigue-hint { font-size: 12.5px; }
 .rest-timer.done { border-color: rgba(53, 200, 255, 0.9); animation: restPulse 1s ease-in-out infinite; }
 .rest-timer.done .rest-mid b { color: var(--cyan); }
 @keyframes restPulse { 50% { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 30px 2px rgba(53, 200, 255, 0.75); } }
+
+/* Body weight */
+.field { position: relative; }
+.sign-btn { position: absolute; left: -2px; top: 9px; z-index: 1; width: 22px; height: 28px; border: 0; border-radius: 8px; background: var(--card2, rgba(255,255,255,.08)); color: var(--dim); font-weight: 800; font-size: 14px; padding: 0; }
+.bw-in { display: flex; gap: 8px; align-items: flex-start; }
+.bw-in .field { width: 84px; }
+.bw-in .btn { height: 46px; }
+.bw-prompt { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; margin: 8px 0; border-radius: 12px; background: rgba(255,255,255,.05); }
+.bw-prompt small { line-height: 1.35; }
+.bw-card .bw-head { display: flex; gap: 12px; align-items: center; }
+.bw-card .bw-head .grow { display: flex; flex-direction: column; gap: 2px; }
+.bw-card .bw-head b { font-size: 24px; font-weight: 800; }
+.bw-card .bw-head b i { font-size: 13px; font-style: normal; color: var(--dim); }
+.bw-list { display: flex; flex-direction: column; }
+.bw-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid rgba(255,255,255,.06); }

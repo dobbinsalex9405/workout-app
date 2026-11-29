@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, deleteWorkout } from '../db';
 import { useLocal } from '../store';
-import { addDays, fmtDateLong, fmtN, fmtW, isStrengthSet, isWorking, startOfDay, startOfWeek, toDisplay } from '../calc';
+import { addDays, fmtDateLong, fmtLoad, fmtN, fmtW, isStrengthSet, isWorking, startOfDay, startOfWeek, toDisplay } from '../calc';
 import type { Unit } from '../types';
 import { Chart } from '../components/Chart';
 import { Heatmap } from '../components/Heatmap';
@@ -121,7 +121,7 @@ export function HistoryScreen() {
                         {xs.map((s) => (
                           <span key={s.id} className={`hx-set ${s.type} ${s.prs?.length ? 'pr' : ''} ${s.parent != null ? 'follow' : ''}`}>
                             {s.type === 'warmup' ? 'W ' : ''}
-                            {s.parent != null ? (s.type === 'drop' ? `↘ ${fmtW(s.weight, unit)}×${s.reps}` : `+${s.reps}`) : `${fmtW(s.weight, unit)}×${s.reps}`}
+                            {s.parent != null ? (s.type === 'drop' ? `↘ ${fmtLoad(s, unit)}×${s.reps}` : `+${s.reps}`) : `${fmtLoad(s, unit)}×${s.reps}`}
                             {s.parent == null && (s.type === 'drop' || s.type === 'myo') ? <small> {s.type === 'drop' ? 'drop' : 'myo'}</small> : null}
                           </span>
                         ))}

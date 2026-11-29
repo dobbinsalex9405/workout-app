@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db, deleteWorkout } from '../db';
+import { BodyWeightPrompt } from '../components/BodyWeight';
+import { db, deleteWorkout, latestBodyWeight } from '../db';
 import { setLocal, showPR, useLocal } from '../store';
-import { detectPRs, e1rm, fmtDateLong, fmtW, fromDisplay, isFollowup, isStrengthSet, isWorking, roundLoad, stallInfo, toDisplay, toSessions, warmupFor } from '../calc';
+import { addedOf, detectPRs, e1rm, fmtDateLong, fmtLoad, fmtLoadU, fmtW, fromDisplay, isFollowup, isStrengthSet, isWorking, roundLoad, stallInfo, toDisplay, toSessions, warmupFor } from '../calc';
 import { DROP_FACTOR } from '../science';
 import { SetTypeSheet } from '../components/SetTypeSheet';
 import { FatigueHint } from '../components/FatigueHint';
@@ -249,6 +250,8 @@ function ExerciseCard({ workout, exId, unit }: { workout: Workout; exId: number;
   const card = useRef<HTMLElement>(null);
   const ex = useLiveQuery(() => db.exercises.get(exId), [exId]);
   const [editing, setEditing] = useState(false);
+  const isBW = ex?.load === 'bodyweight';
+  const bwKg = useLiveQuery(latestBodyWeight, []);
 
   // Arrived here from "Log" in My exercises: bring this card into view and pulse it once.
   const focused = useRef(false);
@@ -281,41 +284,47 @@ function ExerciseCard({ workout, exId, unit }: { workout: Workout; exId: number;
 
   const working = sets.filter(isStrengthSet);
   const hint: SetEntry | undefined = working[working.length - 1] ?? prev[working.length] ?? prev[prev.length - 1];
-  let hintW = hint ? fmtW(hint.weight, unit) : '';
+  let hintW = hint ? fmtW(isBW ? addedOf(hint) : hint.weight, unit) : '';
   let hintR = hint ? String(hint.reps) : '';
   if (head && lastInChain) {
     // Next drop: ~20-25% lighter. Next mini-set: same weight, a few reps.
-    hintW = head.type === 'drop' ? String(roundLoad(toDisplay(lastInChain.weight, unit) * DROP_FACTOR, unit)) : fmtW(head.weight, unit);
+    const base = isBW ? addedOf(lastInChain) : lastInChain.weight;
+    hintW = head.type === 'drop' ? String(roundLoad(toDisplay(base, unit) * DROP_FACTOR, unit)) : fmtW(isBW ? addedOf(head) : head.weight, unit);
     hintR = head.type === 'drop' ? '' : String(lastInChain === head ? MYO_MINI_REPS : lastInChain.reps);
   }
 
   // Warm-up: one lighter set before the first working set.
   const baseKg = draft.w && draft.t !== 'warmup' ? fromDisplay(Number(draft.w), unit) : hint?.weight;
-  const warm = working.length === 0 && !sets.some((s) => s.type === 'warmup') && baseKg && baseKg > 0 ? warmupFor(baseKg, warmPct, unit) : null;
+  const warm = !isBW && working.length === 0 && !sets.some((s) => s.type === 'warmup') && baseKg && baseKg > 0 ? warmupFor(baseKg, warmPct, unit) : null;
 
   const log = async () => {
     const wStr = draft.w || hintW;
     const rStr = draft.r || hintR;
     const w = Number(wStr || 0);
     const reps = Math.floor(Number(rStr));
-    if (!rStr || Number.isNaN(w) || Number.isNaN(reps) || reps < 1 || w < 0) return;
-    const kg = fromDisplay(w, unit);
+    if (!rStr || Number.isNaN(w) || Number.isNaN(reps) || reps < 1) return;
+    if (isBW && !bwKg) return; // asked for body weight first
+    // Body-weight exercises: the box is added weight (negative = assisted); the set stores the total.
+    const added = fromDisplay(w, unit);
+    const kg = isBW ? bwKg! + added : added;
+    if (kg < 0) return;
+    const bw = isBW ? bwKg : undefined;
     if (head) {
       // Another drop or mini-set: hangs off the first set, never a PR.
-      await db.sets.add({ workoutId: workout.id!, exerciseId: exId, weight: kg, reps, type: head.type, ts: Date.now(), parent: head.id });
+      await db.sets.add({ workoutId: workout.id!, exerciseId: exId, weight: kg, reps, type: head.type, ts: Date.now(), parent: head.id, bw });
       setDraft({ w: '', r: '', t: head.type, parent: head.id });
       return;
     }
-    const prs = detectPRs(all, kg, reps, draft.t);
-    const id = await db.sets.add({ workoutId: workout.id!, exerciseId: exId, weight: kg, reps, type: draft.t, ts: Date.now(), prs });
+    const prs = detectPRs(all, added, reps, draft.t, isBW);
+    const id = await db.sets.add({ workoutId: workout.id!, exerciseId: exId, weight: kg, reps, type: draft.t, ts: Date.now(), prs, bw });
     if (draft.t === 'drop' || draft.t === 'myo') setDraft({ w: '', r: '', t: draft.t, parent: id });
     // After a warm-up, clear so the working-weight hint comes back; otherwise keep values for the next set.
     else setDraft(draft.t === 'warmup' ? { w: '', r: '', t: 'normal' } : { w: wStr, r: rStr, t: draft.t });
-    if (prs.length) showPR({ exercise: ex?.name ?? '', kinds: [], detail: `${fmtW(kg, unit)} ${unit} × ${reps}` });
+    if (prs.length) showPR({ exercise: ex?.name ?? '', kinds: [], detail: `${fmtLoadU({ weight: kg, bw }, unit)} × ${reps}` });
   };
 
   /** Finish the drop set / myo-rep set and go back to regular sets at the first set's weight. */
-  const endChain = () => setDraft({ w: head ? fmtW(head.weight, unit) : '', r: '', t: 'normal' });
+  const endChain = () => setDraft({ w: head ? fmtW(isBW ? addedOf(head) : head.weight, unit) : '', r: '', t: 'normal' });
 
   const deleteSet = async (s: SetEntry) => {
     const kids = sets.filter((x) => x.parent === s.id);
@@ -355,7 +364,7 @@ function ExerciseCard({ workout, exId, unit }: { workout: Workout; exId: number;
 
       {prev.length > 0 && (
         <div className="prev ellipsis">
-          <span className="label">Last</span> {prev.map((s) => `${fmtW(s.weight, unit)}×${s.reps}`).join('  ·  ')}
+          <span className="label">Last</span> {prev.map((s) => `${fmtLoad(s, unit)}×${s.reps}`).join('  ·  ')}
         </div>
       )}
 
@@ -373,8 +382,8 @@ function ExerciseCard({ workout, exId, unit }: { workout: Workout; exId: number;
                 <div className="set-main">
                   <div className="set-line">
                     <span className="v">
-                      {fmtW(s.weight, unit)}
-                      <small> {unit}</small> × {s.reps}
+                      {fmtLoad(s, unit)}
+                      {fmtLoad(s, unit) !== 'BW' && <small> {unit}</small>} × {s.reps}
                     </span>
                     {s.type === 'drop' || s.type === 'myo' || s.type === 'failure' ? <span className={`tag ${s.type}`}>{TYPE_LABEL[s.type]}</span> : null}
                     {w && s.type !== 'failure' && (
@@ -393,7 +402,7 @@ function ExerciseCard({ workout, exId, unit }: { workout: Workout; exId: number;
                     <div className="chain-segs">
                       {kids.map((k) => (
                         <button key={k.id} className="seg-chip" title="Tap to delete" onClick={() => confirm(`Delete this ${word}?`) && db.sets.delete(k.id!)}>
-                          {s.type === 'drop' ? `↘ ${fmtW(k.weight, unit)}×${k.reps}` : `+${k.reps}`}
+                          {s.type === 'drop' ? `↘ ${fmtLoad(k, unit)}×${k.reps}` : `+${k.reps}`}
                         </button>
                       ))}
                     </div>
@@ -415,7 +424,8 @@ function ExerciseCard({ workout, exId, unit }: { workout: Workout; exId: number;
         </button>
       )}
 
-      {!head && <FatigueHint all={all} today={sets} draftW={draft.w} draftR={draft.r} unit={unit} />}
+      {isBW && bwKg == null && <BodyWeightPrompt unit={unit} />}
+      {!head && <FatigueHint all={all} today={sets} draftW={draft.w} draftR={draft.r} unit={unit} bwKg={isBW ? bwKg : undefined} />}
 
       {head && (
         <div className={`chain-bar ${head.type}`}>
@@ -424,7 +434,7 @@ function ExerciseCard({ workout, exId, unit }: { workout: Workout; exId: number;
             <small>
               {head.type === 'drop'
                 ? 'Strip ~20–25% and go again right away, no rest.'
-                : `Rest 3–5 deep breaths, then ~${MYO_MINI_REPS} reps at ${fmtW(head.weight, unit)} ${unit}. Stop when you can't get 3.`}
+                : `Rest 3–5 deep breaths, then ~${MYO_MINI_REPS} reps at ${fmtLoadU(head, unit)}. Stop when you can't get 3.`}
             </small>
           </div>
           <button className="btn secondary sm" onClick={endChain}>
@@ -438,8 +448,13 @@ function ExerciseCard({ workout, exId, unit }: { workout: Workout; exId: number;
           {head ? (head.type === 'drop' ? '↘ Drop' : '+ Mini') : TYPE_LABEL[draft.t]}
         </button>
         <label className="field">
-          <input inputMode="decimal" enterKeyHint="next" placeholder={hintW || '0'} value={draft.w} onChange={(e) => setDraft({ ...draft, w: e.target.value })} />
-          <small>{unit}</small>
+          {isBW && (
+            <button className="sign-btn" aria-label="Switch between added weight and assistance" onClick={() => setDraft({ ...draft, w: (draft.w || hintW || '0').startsWith('-') ? (draft.w || hintW).slice(1) : `-${draft.w || hintW || ''}` })}>
+              ±
+            </button>
+          )}
+          <input inputMode="decimal" enterKeyHint="next" placeholder={hintW || '0'} value={draft.w} onChange={(e) => setDraft({ ...draft, w: e.target.value })} aria-label={isBW ? 'Added weight (negative for assisted)' : 'Weight'} />
+          <small>{isBW ? `BW + ${unit}` : unit}</small>
         </label>
         <span className="x">×</span>
         <label className="field">

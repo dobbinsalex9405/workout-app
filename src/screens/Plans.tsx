@@ -4,7 +4,7 @@ import { db } from '../db';
 import { useLocal } from '../store';
 import { GROUPS } from '../seed';
 import { MUSCLES } from '../science';
-import { fmtAgo, fmtW, isStrengthSet } from '../calc';
+import { fmtAgo, fmtLoadU, fmtW, isStrengthSet } from '../calc';
 import type { Plan, SetEntry, Unit } from '../types';
 import { ExercisePicker } from '../components/ExercisePicker';
 import { ExerciseSheet } from '../components/ExerciseSheet';
@@ -92,7 +92,7 @@ function MyExercises() {
                 <button className="grow mine-main" onClick={() => setEditing(e.id!)}>
                   <span className="ellipsis">{e.name}</span>
                   <small className="muted ellipsis">
-                    {l ? `${fmtW(l.top.weight, unit)} ${unit} × ${l.top.reps} · ${fmtAgo(l.ts)}` : e.primary.map((m) => MUSCLES[m].name).join(' · ')}
+                    {l ? `${fmtLoadU(l.top, unit)} × ${l.top.reps} · ${fmtAgo(l.ts)}` : e.primary.map((m) => MUSCLES[m].name).join(' · ')}
                   </small>
                 </button>
                 <button className="icon-btn sm plan-btn" aria-label={`Add ${e.name} to a plan`} onClick={() => setPlanFor(e.id!)}>

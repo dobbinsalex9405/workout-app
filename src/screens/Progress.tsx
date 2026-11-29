@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db';
 import { useLocal } from '../store';
-import { DAY, bestOf, fmtDateLong, fmtN, fmtW, prTimeline, stallInfo, toDisplay, toSessions, workoutStarts } from '../calc';
+import { DAY, bestOf, fmtDateLong, fmtLoad, fmtLoadU, fmtN, fmtW, prTimeline, stallInfo, toDisplay, toSessions, workoutStarts } from '../calc';
 import { E1RM_MAX_RELIABLE_REPS, STALL_MIN_DAYS, STALL_SESSIONS } from '../science';
 import type { Session, SetEntry, Unit } from '../types';
 import { Chart, Sparkline } from '../components/Chart';
 import { StallSheet } from '../components/StallSheet';
 import { Icon } from '../components/Icon';
 import { ExerciseSheet } from '../components/ExerciseSheet';
+import { BodyWeightCard } from '../components/BodyWeight';
 import { FATIGUE, capacity, fatigueProfile, priorLoss, repsAt } from '../fatigue';
 
 type Range = '1M' | '3M' | '6M' | '1Y' | 'All';
@@ -55,6 +56,7 @@ function Overview({ onPick }: { onPick: (id: number) => void }) {
 
   return (
     <div className="screen">
+      <BodyWeightCard unit={unit} />
       {rows.length > 0 && (
         <div className="tiles two">
           <div className="tile">
@@ -146,7 +148,7 @@ function Detail({ exId, onBack }: { exId: number; onBack: () => void }) {
         <div className="tile">
           <small>Heaviest</small>
           <b>
-            {fmtW(best.weight, unit)} <i>{unit}</i>
+            {ex?.load === 'bodyweight' ? fmtLoad({ weight: best.added, bw: 0 }, unit) : fmtW(best.weight, unit)} <i>{unit}</i>
           </b>
         </div>
         <div className="tile">
@@ -195,7 +197,7 @@ function Detail({ exId, onBack }: { exId: number; onBack: () => void }) {
               <Icon name="trophy" size={14} /> {p.kind}
             </span>
             <b>
-              {fmtW(p.weight, unit)} {unit} × {p.reps}
+              {fmtLoadU(p, unit)} × {p.reps}
             </b>
             <small className="muted">{fmtDateLong(p.ts)}</small>
           </div>

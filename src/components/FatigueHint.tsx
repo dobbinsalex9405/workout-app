@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { SetEntry, Unit } from '../types';
-import { fmtW, fromDisplay, roundLoad, toDisplay } from '../calc';
+import { fmtLoadU, fromDisplay, roundLoad, toDisplay } from '../calc';
 import { FATIGUE, capacity, effReps, fatigueProfile, predictReps, predictionRange, priorLoss, rirOf, todayVsUsual } from '../fatigue';
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -11,7 +11,7 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).
  * to rest to hit your target. Learned from your own history on this exercise; stays quiet (or
  * says it's still learning) until replaying your past sessions shows it's reliable for you.
  */
-export function FatigueHint({ all, today, draftW, draftR, unit }: { all: SetEntry[]; today: SetEntry[]; draftW: string; draftR: string; unit: Unit }) {
+export function FatigueHint({ all, today, draftW, draftR, unit, bwKg }: { all: SetEntry[]; today: SetEntry[]; draftW: string; draftR: string; unit: Unit; /** Set for body-weight exercises: draftW is then the added weight. */ bwKg?: number }) {
   const profile = useMemo(() => fatigueProfile(all), [all]);
   const main = today.filter((s) => s.type !== 'warmup' && s.parent == null && s.reps >= 1);
   const last = main[main.length - 1];
@@ -39,8 +39,10 @@ export function FatigueHint({ all, today, draftW, draftR, unit }: { all: SetEntr
   if (!fresh) return null;
 
   const restS = Math.max(30, (now - last.ts) / 1000);
-  const typed = Number(draftW);
-  const weightKg = typed > 0 ? fromDisplay(typed, unit) : last.weight;
+  const typedN = Number(draftW);
+  const typed = bwKg != null ? draftW.trim() !== '' && !Number.isNaN(typedN) : typedN > 0;
+  const weightKg = typed ? (bwKg ?? 0) + fromDisplay(typedN, unit) : last.weight;
+  const show = (kg: number) => fmtLoadU({ weight: kg, bw: bwKg }, unit);
   const prev = { weight: last.weight, reps: effReps(last) };
   // Plan at the same effort as the last set: if you left 2 in the tank, assume you will again.
   const rir = Math.min(4, rirOf(last) ?? 0);
@@ -53,7 +55,8 @@ export function FatigueHint({ all, today, draftW, draftR, unit }: { all: SetEntr
   // Weight that gives `reps` after the suggested rest (at the same effort as last set).
   const weightFor = (reps: number) => {
     const cap = capacity(prev.weight, prev.reps) * (1 - profile.scale * priorLoss(Math.max(suggest, restS)));
-    return roundLoad(toDisplay(cap / (1 + (reps + rir) / 30), unit), unit);
+    const total = cap / (1 + (reps + rir) / 30);
+    return show((bwKg ?? 0) + fromDisplay(roundLoad(toDisplay(total - (bwKg ?? 0), unit), unit), unit));
   };
   const atSuggest = Math.round(repsAtRest(Math.max(suggest, restS)));
 
@@ -68,9 +71,9 @@ export function FatigueHint({ all, today, draftW, draftR, unit }: { all: SetEntr
         break;
       }
     }
-    if (need < 0) plan = `${target} reps is unlikely at this weight today. ~${weightFor(target)} ${unit} should get you there.`;
+    if (need < 0) plan = `${target} reps is unlikely at this weight today. ~${weightFor(target)} should get you there.`;
     else if (need <= restS) plan = `Ready for ${target} reps now.`;
-    else if (need > 300) plan = `${target} reps needs a long rest (~${mmss(need)}). Or use ~${weightFor(target)} ${unit} after ~${mmss(Math.max(suggest, restS))}.`;
+    else if (need > 300) plan = `${target} reps needs a long rest (~${mmss(need)}). Or use ~${weightFor(target)} after ~${mmss(Math.max(suggest, restS))}.`;
     else plan = `For ${target} reps: rest until ~${mmss(need)} (${mmss(need - restS)} more).`;
   }
 
@@ -78,7 +81,7 @@ export function FatigueHint({ all, today, draftW, draftR, unit }: { all: SetEntr
   return (
     <div className="fatigue-hint">
       <div>
-        {typed > 0 ? 'At' : 'Next set at'} {fmtW(weightKg, unit)} {unit}: <b>~{r.reps} reps now</b> <span className="muted">({r.lo}–{r.hi}{rir > 0 ? `, at RIR ${rir}` : rirOf(last) === 0 ? ', to failure' : ''})</span>
+        {typed ? 'At' : 'Next set at'} {show(weightKg)}: <b>~{r.reps} reps now</b> <span className="muted">({r.lo}–{r.hi}{rir > 0 ? `, at RIR ${rir}` : rirOf(last) === 0 ? ', to failure' : ''})</span>
       </div>
       <small className="muted">
         Rested {mmss(restS)}

@@ -35,6 +35,14 @@ export interface Exercise {
   custom?: boolean;
   /** In the user's "My exercises" list. */
   mine?: boolean;
+  /** 'bodyweight': you lift yourself, plus optional added weight (negative = assisted). Default: resistance. */
+  load?: 'bodyweight';
+}
+
+export interface BodyWeight {
+  id?: number;
+  ts: number;
+  kg: number;
 }
 
 /**
@@ -73,6 +81,8 @@ export interface SetEntry {
   parent?: number;
   /** Reps in reserve you estimated (0–4; 5 = "4+"). Optional. "To failure" sets mean 0. */
   rir?: number;
+  /** Body-weight exercises: your body weight (kg) at the time. `weight` is the total (body + added). */
+  bw?: number;
 }
 
 export interface Session {

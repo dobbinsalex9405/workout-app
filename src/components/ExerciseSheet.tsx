@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db, deleteExercise } from '../db';
+import { db, deleteExercise, setExerciseLoad } from '../db';
 import { GROUPS, GROUP_DEFAULT } from '../seed';
 import type { Exercise } from '../types';
 import { Sheet } from './Sheet';
@@ -28,11 +28,29 @@ function GroupChips({ value, onChange }: { value: string; onChange: (g: string) 
   );
 }
 
+/** Resistance (you log the weight) or body weight (your body weight + optional added weight). */
+function LoadChips({ bodyweight, onChange }: { bodyweight: boolean; onChange: (bw: boolean) => void }) {
+  return (
+    <>
+      <div className="chips">
+        <button className={`chip ${!bodyweight ? 'on' : ''}`} onClick={() => onChange(false)}>
+          Resistance
+        </button>
+        <button className={`chip ${bodyweight ? 'on' : ''}`} onClick={() => onChange(true)}>
+          Body weight
+        </button>
+      </div>
+      <p className="fine">{bodyweight ? 'Logs your body weight, plus any weight you add (or minus assistance).' : 'You log the weight on the bar, dumbbells or machine.'}</p>
+    </>
+  );
+}
+
 function CreateExercise({ initialName, initialGroup, onClose, onCreated }: { initialName: string; initialGroup: string | null; onClose: () => void; onCreated?: (id: number) => void }) {
   const [name, setName] = useState(initialName);
   const [group, setGroup] = useState(initialGroup ?? '');
   const [split, setSplit] = useState<MuscleSplit>({ primary: initialGroup ? [...(GROUP_DEFAULT[initialGroup] ?? [])] : [], secondary: [] });
   const [mine, setMine] = useState(true);
+  const [bodyweight, setBodyweight] = useState(false);
   const [busy, setBusy] = useState(false);
 
   // Picking a group pre-fills its usual muscles, but only while you haven't chosen any yourself.
@@ -53,7 +71,7 @@ function CreateExercise({ initialName, initialGroup, onClose, onCreated }: { ini
       alert(`"${dupe.name}" already exists. Find it in the Library.`);
       return;
     }
-    const newId = await db.exercises.add({ name: trimmed, group: group || 'Arms', primary: split.primary, secondary: split.secondary, custom: true, mine });
+    const newId = await db.exercises.add({ name: trimmed, group: group || 'Arms', primary: split.primary, secondary: split.secondary, custom: true, mine, ...(bodyweight ? { load: 'bodyweight' as const } : {}) });
     onCreated?.(newId);
     onClose();
   };
@@ -67,6 +85,9 @@ function CreateExercise({ initialName, initialGroup, onClose, onCreated }: { ini
         Group <small className="muted">for filtering</small>
       </label>
       <GroupChips value={group} onChange={pickGroup} />
+
+      <label className="form-label">Type</label>
+      <LoadChips bodyweight={bodyweight} onChange={setBodyweight} />
 
       <label className="form-label">Muscles worked</label>
       <MuscleEditor value={split} onChange={setSplit} />
@@ -119,6 +140,9 @@ function EditExercise({ id, onClose }: { id: number; onClose: () => void }) {
         Group <small className="muted">for filtering</small>
       </label>
       <GroupChips value={ex.group} onChange={(g) => save({ group: g })} />
+
+      <label className="form-label">Type</label>
+      <LoadChips bodyweight={ex.load === 'bodyweight'} onChange={(bw) => bw !== (ex.load === 'bodyweight') && setExerciseLoad(id, bw)} />
 
       <label className="form-label">Muscles worked</label>
       <MuscleEditor value={{ primary: ex.primary, secondary: ex.secondary }} onChange={(v) => save(v)} />

@@ -43,22 +43,38 @@ export const isWorking = (s: SetEntry) => s.type !== 'warmup' && s.reps >= 1;
 export const isFollowup = (s: SetEntry) => s.parent != null;
 /** Sets that speak for strength: working sets, minus drops and mini-sets (lighter or pre-fatigued). */
 export const isStrengthSet = (s: SetEntry) => isWorking(s) && !isFollowup(s);
+/** Weight on top of your body for body-weight sets (negative = assisted); the plain weight otherwise. */
+export const addedOf = (s: Pick<SetEntry, 'weight' | 'bw'>) => s.weight - (s.bw ?? 0);
+/** "BW", "BW +25", "BW −40" for body-weight sets; the plain number otherwise. */
+export function fmtLoad(s: Pick<SetEntry, 'weight' | 'bw'>, unit: Unit) {
+  if (s.bw == null) return fmtW(s.weight, unit);
+  const a = Math.round(toDisplay(addedOf(s), unit) * 10) / 10;
+  return a === 0 ? 'BW' : `BW ${a > 0 ? '+' : '−'}${Math.abs(a)}`;
+}
+/** fmtLoad with the unit: "135 lb", "BW +25 lb", or just "BW". */
+export const fmtLoadU = (s: Pick<SetEntry, 'weight' | 'bw'>, unit: Unit) => {
+  const t = fmtLoad(s, unit);
+  return t === 'BW' ? t : `${t} ${unit}`;
+};
 
 /* ---------- PRs ---------- */
 
 export interface Best {
   weight: number;
+  /** Heaviest added weight (same as weight for regular exercises). */
+  added: number;
   e1rm: number;
   setVolume: number;
   count: number;
 }
 
 export function bestOf(sets: SetEntry[]): Best {
-  const b: Best = { weight: 0, e1rm: 0, setVolume: 0, count: 0 };
+  const b: Best = { weight: 0, added: -Infinity, e1rm: 0, setVolume: 0, count: 0 };
   for (const s of sets) {
     if (!isStrengthSet(s)) continue;
     b.count++;
     b.weight = Math.max(b.weight, s.weight);
+    b.added = Math.max(b.added, addedOf(s));
     b.e1rm = Math.max(b.e1rm, e1rm(s.weight, s.reps));
     b.setVolume = Math.max(b.setVolume, s.weight * s.reps);
   }
@@ -67,13 +83,14 @@ export function bestOf(sets: SetEntry[]): Best {
 
 /**
  * A PR is a new heaviest weight for the exercise, nothing else (more reps or volume at the
- * same weight don't count). Never fires on the first-ever set.
+ * same weight don't count). Never fires on the first-ever set. For body-weight exercises it's
+ * the added weight, so body-weight swings on the scale don't fire PRs. Pass `added`.
  */
-export function detectPRs(prior: SetEntry[], weight: number, reps: number, type: SetEntry['type']): string[] {
-  if (type === 'warmup' || reps < 1 || weight <= 0) return [];
+export function detectPRs(prior: SetEntry[], added: number, reps: number, type: SetEntry['type'], bodyweight = false): string[] {
+  if (type === 'warmup' || reps < 1 || (!bodyweight && added <= 0)) return [];
   const b = bestOf(prior);
   if (b.count === 0) return [];
-  return weight > b.weight + 0.01 ? ['Weight'] : [];
+  return added > b.added + 0.01 ? ['Weight'] : [];
 }
 
 export interface PRRecord {
@@ -81,15 +98,16 @@ export interface PRRecord {
   kind: string;
   weight: number;
   reps: number;
+  bw?: number;
 }
 
 export function prTimeline(sets: SetEntry[]): PRRecord[] {
   const sorted = sets.filter(isStrengthSet).sort((a, b) => a.ts - b.ts);
   const out: PRRecord[] = [];
-  let bw = 0;
+  let best = -Infinity;
   sorted.forEach((s, i) => {
-    if (i > 0 && s.weight > bw + 0.01) out.push({ ts: s.ts, kind: 'PR', weight: s.weight, reps: s.reps });
-    bw = Math.max(bw, s.weight);
+    if (i > 0 && addedOf(s) > best + 0.01) out.push({ ts: s.ts, kind: 'PR', weight: s.weight, reps: s.reps, bw: s.bw });
+    best = Math.max(best, addedOf(s));
   });
   return out.reverse();
 }
