@@ -14,6 +14,7 @@ import { flushFeedback } from './feedback';
 import { LaunchIntro } from './components/LaunchIntro';
 import { Guide, WHATS_NEW_ID } from './components/Guide';
 import { db } from './db';
+import { applyTheme, watchSystem, type Accent, type Mode } from './theme';
 
 const TABS: { id: string; label: string; icon: IconName }[] = [
   { id: 'workout', label: 'Workout', icon: 'workout' },
@@ -27,6 +28,12 @@ export default function App() {
   const [tab, setTab] = useLocal<string>('ui.tab', 'workout');
   const [settings, setSettings] = useLocal('ui.settings', false);
   const main = useRef<HTMLElement>(null);
+  const [mode] = useLocal<Mode>('theme.mode', 'dark');
+  const [accent] = useLocal<Accent>('theme.accent', 'blue');
+  useEffect(() => {
+    applyTheme(mode, accent);
+    return mode === 'system' ? watchSystem(() => applyTheme(mode, accent)) : undefined;
+  }, [mode, accent]);
   // Launch animation: once per app start (not when switching back to the app), unless turned off.
   const [introOn] = useLocal('intro.enabled', true);
   const [intro, setIntro] = useState(() => (introOn && !sessionStorage.getItem('intro.shown')) || location.search.includes('introAt='));

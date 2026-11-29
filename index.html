@@ -11,6 +11,15 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/webp" href="/icons/icon-96.webp" />
     <title>MyoForge</title>
+    <script>
+      // Apply the saved theme before first paint so light mode never flashes dark.
+      try {
+        var m = JSON.parse(localStorage.getItem('theme.mode') || '"dark"');
+        var a = JSON.parse(localStorage.getItem('theme.accent') || '"blue"');
+        if (m === 'light' || (m === 'system' && matchMedia('(prefers-color-scheme: light)').matches)) document.documentElement.dataset.mode = 'light';
+        if (a !== 'blue') document.documentElement.dataset.accent = a;
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

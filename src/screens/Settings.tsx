@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { db, exportJSON, importJSON, initDB } from '../db';
 import { setLocal, useLocal } from '../store';
+import { ACCENTS, type Accent, type Mode } from '../theme';
 import { REFERENCES, WARMUP_DEFAULT_PCT } from '../science';
 import type { Unit } from '../types';
 import { Icon } from '../components/Icon';
@@ -11,6 +12,8 @@ export function SettingsScreen({ onClose }: { onClose: () => void }) {
   const [unit, setUnit] = useLocal<Unit>('unit', 'lb');
   const [warmPct, setWarmPct] = useLocal('warmupPct', WARMUP_DEFAULT_PCT);
   const [intro, setIntro] = useLocal('intro.enabled', true);
+  const [mode, setMode] = useLocal<Mode>('theme.mode', 'dark');
+  const [accent, setAccent] = useLocal<Accent>('theme.accent', 'blue');
   const [msg, setMsg] = useState('');
   const [persisted, setPersisted] = useState<boolean | null>(null);
   const file = useRef<HTMLInputElement>(null);
@@ -80,6 +83,23 @@ export function SettingsScreen({ onClose }: { onClose: () => void }) {
               ))}
             </div>
             <small className="muted">Stored in kg, so switching never loses precision.</small>
+          </section>
+
+          <section className="card">
+            <span className="label">Appearance</span>
+            <div className="seg">
+              {(['dark', 'light', 'system'] as Mode[]).map((m) => (
+                <button key={m} className={mode === m ? 'on' : ''} onClick={() => setMode(m)}>
+                  {m === 'dark' ? 'Dark' : m === 'light' ? 'Light' : 'System'}
+                </button>
+              ))}
+            </div>
+            <div className="swatches" role="radiogroup" aria-label="Accent color">
+              {ACCENTS.map((a) => (
+                <button key={a.id} role="radio" aria-checked={accent === a.id} aria-label={a.name} title={a.name} className={`swatch ${accent === a.id ? 'on' : ''}`} style={{ ['--sw' as string]: a.color }} onClick={() => setAccent(a.id)} />
+              ))}
+            </div>
+            <small className="muted">{ACCENTS.find((a) => a.id === accent)?.name} accent. The body map's heat colors, PR gold and warnings stay the same so they always mean the same thing.</small>
           </section>
 
           <section className="card">
