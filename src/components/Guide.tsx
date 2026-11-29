@@ -160,6 +160,12 @@ const WHATS_NEW: Page = {
         <b>Rest planner:</b> expected reps and suggested rest while you rest, learned from your own sets.
       </li>
       <li>
+        <b>Rest timer</b> at the bottom of your workout: 3:00 after each set (adjust with ±30), buzzes when it's time.
+      </li>
+      <li>
+        <b>170 exercises</b> in the library, up from 69, each with primary and secondary muscles.
+      </li>
+      <li>
         <b>PRs</b> now mean a new heaviest weight. Edit any exercise with the <b>pencil</b>.
       </li>
       <li>
