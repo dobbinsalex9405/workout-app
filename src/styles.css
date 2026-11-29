@@ -520,7 +520,9 @@ button.card:active { transform: scale(0.985); border-color: var(--line2); }
 .feedback-text { resize: vertical; min-height: 110px; line-height: 1.45; }
 
 /* Launch animation */
+/* The intro is the brand moment, like the app icon: always dark steel + Electric blue, whatever theme is picked. */
 .launch-intro {
+  --bg: #030509; --ice: #d9f2ff; --cyan: #35c8ff; --c-rgb: 53, 200, 255;
   position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center;
   background: radial-gradient(90% 55% at 50% 44%, #0c1a38 0%, #060b16 55%, var(--bg) 100%);
   cursor: pointer; -webkit-tap-highlight-color: transparent;
