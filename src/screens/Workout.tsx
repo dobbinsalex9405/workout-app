@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { BodyWeightPrompt } from '../components/BodyWeight';
+import { ActivitySheet } from '../components/ActivitySheet';
 import { db, deleteWorkout, latestBodyWeight } from '../db';
 import { setLocal, showPR, useLocal } from '../store';
 import { addedOf, detectPRs, e1rm, fmtDateLong, fmtLoad, fmtLoadU, fmtW, fromDisplay, isFollowup, isStrengthSet, isWorking, roundLoad, stallInfo, toDisplay, toSessions, warmupFor } from '../calc';
@@ -135,6 +136,7 @@ function Idle() {
   const plans = useLiveQuery(() => db.plans.orderBy('createdAt').toArray(), []) ?? [];
   const names = useLiveQuery(async () => new Map((await db.exercises.toArray()).map((e) => [e.id!, e.name])), []);
   const hasHistory = useLiveQuery(async () => (await db.workouts.count()) > 0, []);
+  const [cardio, setCardio] = useState(false);
 
   return (
     <div className="screen">
@@ -152,7 +154,11 @@ function Idle() {
             <Icon name="repeat" size={19} /> Repeat last workout
           </button>
         )}
+        <button className="btn secondary big" onClick={() => setCardio(true)}>
+          <Icon name="route" size={19} /> Log cardio
+        </button>
       </section>
+      {cardio && <ActivitySheet onClose={() => setCardio(false)} />}
 
       <div className="section-head">
         <span className="label">From a plan</span>

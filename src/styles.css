@@ -626,6 +626,24 @@ p.fatigue-hint { font-size: 12.5px; }
 .bw-list { display: flex; flex-direction: column; }
 .bw-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); }
 
+/* Cardio */
+.act-form { display: flex; flex-direction: column; gap: 14px; }
+.act-row { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+.act-row input { width: auto; flex: 1; max-width: 230px; }
+.act-grid { display: grid; gap: 8px; margin-top: 6px; }
+.act-grid.one { grid-template-columns: 1fr; }
+.act-grid.two { grid-template-columns: 1fr 1fr; }
+.act-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+.act-grid .field input { width: 100%; }
+.act-grid .field input::placeholder { font-size: 14px; font-weight: 600; }
+.act-summary { display: flex; gap: 10px; }
+.act-summary span { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 10px; border-radius: 12px; background: var(--soft); }
+.act-summary small { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+.act-summary b { font-size: 20px; color: var(--ice); font-variant-numeric: tabular-nums; }
+.act-row-card .grow { display: flex; flex-direction: column; min-width: 0; }
+.act-ico { width: 34px; height: 34px; flex: none; border-radius: 10px; display: grid; place-items: center; color: var(--cyan); background: rgba(var(--a-rgb), 0.16); box-shadow: inset 0 0 0 1px rgba(var(--a-rgb), 0.35); }
+button.pr-row { width: 100%; text-align: left; }
+
 /* ============ Accent presets (Settings → Appearance) ============ */
 /* Only the accent changes. Meaning colors (body-map heat, PR gold, warnings, danger) stay fixed. */
 :root[data-accent='ember'] { --blue: #ff6a1f; --blue2: #e0490b; --btn-top: #ff8240; --cyan: #ffb14a; --ice: #fff1e0; --tint: #ffb98a; --a-rgb: 255, 106, 31; --c-rgb: 255, 177, 74; --t-rgb: 255, 185, 138; }

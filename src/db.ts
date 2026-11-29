@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import type { BodyWeight, Exercise, Muscle, Plan, SetEntry, Workout } from './types';
+import type { Activity, BodyWeight, Exercise, Muscle, Plan, SetEntry, Workout } from './types';
 import { BODYWEIGHT_NAMES, SEED } from './seed';
 
 class AppDB extends Dexie {
@@ -8,6 +8,7 @@ class AppDB extends Dexie {
   sets!: Table<SetEntry, number>;
   plans!: Table<Plan, number>;
   bodyweights!: Table<BodyWeight, number>;
+  activities!: Table<Activity, number>;
 
   constructor() {
     super('workout-app');
@@ -18,6 +19,7 @@ class AppDB extends Dexie {
       plans: '++id, createdAt',
     });
     this.version(2).stores({ bodyweights: '++id, ts' });
+    this.version(3).stores({ activities: '++id, ts, kind' });
   }
 }
 
@@ -198,16 +200,17 @@ async function migrateBodyweightV1() {
 }
 
 export async function exportJSON(): Promise<string> {
-  const [exercises, workouts, sets, plans, bodyweights] = await Promise.all([db.exercises.toArray(), db.workouts.toArray(), db.sets.toArray(), db.plans.toArray(), db.bodyweights.toArray()]);
-  return JSON.stringify({ app: 'workout-app', version: 1, exportedAt: Date.now(), exercises, workouts, sets, plans, bodyweights }, null, 2);
+  const [exercises, workouts, sets, plans, bodyweights, activities] = await Promise.all([db.exercises.toArray(), db.workouts.toArray(), db.sets.toArray(), db.plans.toArray(), db.bodyweights.toArray(), db.activities.toArray()]);
+  return JSON.stringify({ app: 'workout-app', version: 1, exportedAt: Date.now(), exercises, workouts, sets, plans, bodyweights, activities }, null, 2);
 }
 
 export async function importJSON(text: string) {
   const data = JSON.parse(text);
   if (data?.app !== 'workout-app') throw new Error('Not a MyoForge backup file');
-  await db.transaction('rw', [db.exercises, db.workouts, db.sets, db.plans, db.bodyweights], async () => {
-    await Promise.all([db.exercises.clear(), db.workouts.clear(), db.sets.clear(), db.plans.clear(), db.bodyweights.clear()]);
+  await db.transaction('rw', [db.exercises, db.workouts, db.sets, db.plans, db.bodyweights, db.activities], async () => {
+    await Promise.all([db.exercises.clear(), db.workouts.clear(), db.sets.clear(), db.plans.clear(), db.bodyweights.clear(), db.activities.clear()]);
     await db.bodyweights.bulkPut(data.bodyweights ?? []);
+    await db.activities.bulkPut(data.activities ?? []);
     await db.exercises.bulkPut(data.exercises ?? []);
     await db.workouts.bulkPut(data.workouts ?? []);
     await db.sets.bulkPut(data.sets ?? []);
