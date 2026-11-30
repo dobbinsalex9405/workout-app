@@ -125,6 +125,19 @@ const GUIDE: Page[] = [
     ),
   },
   {
+    icon: 'run',
+    title: 'Cardio',
+    body: (
+      <ul>
+        <li>
+          Tap the <b>runner</b> in the top left to log a run, ride, swim, hike or other cardio: time, distance, and optionally climb, heart rate and calories.
+        </li>
+        <li>See distance by week and in total, your pace or speed over time, and your bests.</li>
+        <li>Log your body weight and calories are estimated for you.</li>
+      </ul>
+    ),
+  },
+  {
     icon: 'settings',
     title: 'Your data & feedback',
     body: (
@@ -140,7 +153,7 @@ const GUIDE: Page[] = [
 ];
 
 /** Bump when there's a new "What's new" to show. */
-export const WHATS_NEW_ID = 'myoforge-1';
+export const WHATS_NEW_ID = 'myoforge-2';
 
 const WHATS_NEW: Page = {
   icon: 'star',
@@ -148,28 +161,16 @@ const WHATS_NEW: Page = {
   body: (
     <ul>
       <li>
-        <b>We're MyoForge now</b>, with a new icon and launch animation. All your data came with you.
+        <b>Cardio:</b> tap the <b>runner</b> in the top left to log runs, rides, swims, hikes and more. See your distance by week, all-time total, pace and bests.
       </li>
       <li>
-        <b>Drop sets and myo-reps</b>, logged properly and counted fairly toward fatigue and volume. Tap the set type button to switch.
+        <b>Body weight:</b> track it in Progress. Pull-ups, dips, push-ups and other body-weight exercises count your weight plus anything you add (or subtract for assisted).
       </li>
       <li>
-        <b>RIR</b> chip on every set (optional): how many reps you had left.
+        <b>Your colors:</b> Settings → Appearance has 6 accent colors and a light mode.
       </li>
       <li>
-        <b>Rest planner:</b> expected reps and suggested rest while you rest, learned from your own sets.
-      </li>
-      <li>
-        <b>Rest timer</b> at the bottom of your workout: 3:00 after each set (adjust with ±30), buzzes when it's time.
-      </li>
-      <li>
-        <b>170 exercises</b> in the library, up from 69, each with primary and secondary muscles.
-      </li>
-      <li>
-        <b>PRs</b> now mean a new heaviest weight. Edit any exercise with the <b>pencil</b>.
-      </li>
-      <li>
-        <b>Feedback</b> in Settings goes straight to the developer.
+        <b>Rest timer</b> after each set, and <b>170 exercises</b> in the library.
       </li>
     </ul>
   ),
