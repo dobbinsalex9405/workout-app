@@ -12,6 +12,7 @@ import { Icon, type IconName } from './components/Icon';
 import { checkForUpdate } from './update';
 import { flushFeedback } from './feedback';
 import { LaunchIntro } from './components/LaunchIntro';
+import { CardioScreen } from './components/CardioProgress';
 import { Guide, WHATS_NEW_ID } from './components/Guide';
 import { db } from './db';
 import { applyTheme, watchSystem, type Accent, type Mode } from './theme';
@@ -27,6 +28,7 @@ const TABS: { id: string; label: string; icon: IconName }[] = [
 export default function App() {
   const [tab, setTab] = useLocal<string>('ui.tab', 'workout');
   const [settings, setSettings] = useLocal('ui.settings', false);
+  const [cardio, setCardio] = useLocal('ui.cardio', false);
   const main = useRef<HTMLElement>(null);
   const [mode] = useLocal<Mode>('theme.mode', 'dark');
   const [accent] = useLocal<Accent>('theme.accent', 'blue');
@@ -126,6 +128,9 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
+        <button className="icon-btn" aria-label="Cardio" onClick={() => setCardio(true)}>
+          <Icon name="run" size={23} />
+        </button>
         <h1 key={tab} className="topbar-title">
           {TABS[idx].label}
         </h1>
@@ -156,6 +161,7 @@ export default function App() {
           </button>
         ))}
       </nav>
+      {cardio && <CardioScreen onClose={() => setCardio(false)} />}
       {settings && <SettingsScreen onClose={() => setSettings(false)} />}
       <PRFlash />
       {guide && !intro && <Guide whatsNew={guide === 'whatsnew'} onClose={closeGuide} />}

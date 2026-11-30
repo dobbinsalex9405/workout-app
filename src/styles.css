@@ -642,7 +642,10 @@ p.fatigue-hint { font-size: 12.5px; }
 .act-summary b { font-size: 20px; color: var(--ice); font-variant-numeric: tabular-nums; }
 .act-row-card .grow { display: flex; flex-direction: column; min-width: 0; }
 .act-ico { width: 34px; height: 34px; flex: none; border-radius: 10px; display: grid; place-items: center; color: var(--cyan); background: rgba(var(--a-rgb), 0.16); box-shadow: inset 0 0 0 1px rgba(var(--a-rgb), 0.35); }
-button.pr-row { width: 100%; text-align: left; }
+.act-sum { text-align: center; color: var(--muted); font-size: 13px; font-weight: 600; margin: -2px 0 0; }
+.best-tile { text-align: left; font: inherit; color: inherit; }
+.best-tile small:first-child { display: inline-flex; align-items: center; gap: 4px; color: var(--cyan); }
+.best-tile b { font-size: 18px; }
 
 /* ============ Accent presets (Settings → Appearance) ============ */
 /* Only the accent changes. Meaning colors (body-map heat, PR gold, warnings, danger) stay fixed. */

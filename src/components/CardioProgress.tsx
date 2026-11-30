@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, latestBodyWeight } from '../db';
 import { useLocal } from '../store';
-import { addDays, fmtDateLong, fmtN, startOfWeek } from '../calc';
+import { addDays, fmtDate, fmtN, startOfWeek } from '../calc';
 import { KINDS, bestsOf, distUnit, elevUnit, fmtDist, fmtDuration, fmtEffort, fmtHoursMin, kcalOf, kindInfo, paceLabel, paceOf, speedOf, toDist, toElev } from '../cardio';
 import type { Activity, ActivityKind, Unit } from '../types';
 import { Chart } from './Chart';
@@ -10,13 +10,36 @@ import { Icon } from './Icon';
 import { ActivitySheet } from './ActivitySheet';
 
 type Filter = ActivityKind | 'all';
+type Graph = 'week' | 'total' | 'pace' | 'hr';
 
-/** Progress → Cardio: distance totals, distance over time, pace trend, bests and the log. */
-export function CardioProgress() {
+/** Cardio page (running icon, top left): opens over the app like Settings. */
+export function CardioScreen({ onClose }: { onClose: () => void }) {
+  return (
+    <div className="overlay">
+      <header className="topbar">
+        <button className="btn ghost" onClick={onClose}>
+          <Icon name="back" size={18} /> Back
+        </button>
+        <h1>Cardio</h1>
+        <span className="topbar-spacer" />
+      </header>
+      <div className="overlay-scroll">
+        <div className="screen">
+          <CardioProgress />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Distance totals, distance over time, pace trend, bests and the log. */
+function CardioProgress() {
   const [unit] = useLocal<Unit>('unit', 'lb');
   const [filter, setFilter] = useLocal<Filter>('cardio.filter', 'all');
   const [editId, setEditId] = useState<number | null>(null);
   const [adding, setAdding] = useState(false);
+  const [graph, setGraph] = useLocal<Graph>('cardio.graph', 'week');
+  const [showAll, setShowAll] = useState(false);
   const all = useLiveQuery(() => db.activities.orderBy('ts').toArray(), []);
   const bodyKg = useLiveQuery(latestBodyWeight, []);
   if (!all) return null;
@@ -58,6 +81,13 @@ export function CardioProgress() {
       : [];
   const hrPts = list.filter((a) => a.hr).map((a) => ({ x: a.ts, y: a.hr! }));
   const bests = k ? bestsOf(list, k.id) : undefined;
+  const graphs: { id: Graph; label: string }[] = [
+    { id: 'week', label: 'Weekly' },
+    { id: 'total', label: 'Total' },
+    ...(k && k.measure !== 'none' && effortPts.length > 1 ? [{ id: 'pace' as Graph, label: k.measure === 'speed' ? 'Speed' : 'Pace' }] : []),
+    ...(hrPts.length > 1 ? [{ id: 'hr' as Graph, label: 'Heart rate' }] : []),
+  ];
+  const g: Graph = graphs.some((x) => x.id === graph) ? graph : 'week';
 
   return (
     <>
@@ -108,66 +138,55 @@ export function CardioProgress() {
               </b>
             </div>
           </div>
-          <div className="tiles three">
-            <div className="tile">
-              <small>Sessions</small>
-              <b>{list.length}</b>
-            </div>
-            <div className="tile">
-              <small>Time</small>
-              <b>{fmtHoursMin(time)}</b>
-            </div>
-            <div className="tile">
-              <small>Calories</small>
-              <b>{kcal ? `${kcalEst ? '≈' : ''}${fmtN(kcal)}` : '—'}</b>
-            </div>
-          </div>
-          {f === 'all' && used.some((x) => x.id === 'swim') && <p className="fine">Totals mix every activity. Pick one above for its own totals, pace and bests.</p>}
+          <p className="act-sum">
+            {list.length} session{list.length === 1 ? '' : 's'} · {fmtHoursMin(time)}
+            {kcal ? ` · ${kcalEst ? '≈' : ''}${fmtN(kcal)} kcal` : ''}
+          </p>
 
-          <div className="section-head">
-            <span className="label">Distance</span>
+          <div className="chips center">
+            {graphs.map((g) => (
+              <button key={g.id} className={`chip ${graph === g.id ? 'on' : ''}`} onClick={() => setGraph(g.id)}>
+                {g.label}
+              </button>
+            ))}
           </div>
-          <Chart title="Distance per week" kind="bar" unitLabel={du} points={weekly} format={(y) => String(y)} />
-          <Chart title="Total distance" unitLabel={du} color="var(--cyan)" points={cumulative} format={(y) => fmtN(y)} />
-
-          {k && k.measure !== 'none' && effortPts.length > 0 && (
-            <>
-              <div className="section-head">
-                <span className="label">{k.measure === 'speed' ? 'Speed' : 'Pace'}</span>
-              </div>
-              <Chart
-                title={k.measure === 'speed' ? 'Average speed' : 'Average pace (lower is faster)'}
-                unitLabel={paceLabel(k.id, unit)}
-                points={effortPts}
-                format={(y) => (k.measure === 'speed' ? String(y) : fmtDuration(y))}
-              />
-            </>
+          {g === 'week' && <Chart title="Distance per week" kind="bar" unitLabel={du} points={weekly} format={(y) => String(y)} />}
+          {g === 'total' && <Chart title="Total distance" unitLabel={du} color="var(--cyan)" points={cumulative} format={(y) => fmtN(y)} />}
+          {g === 'pace' && k && (
+            <Chart
+              title={k.measure === 'speed' ? 'Average speed' : 'Average pace (lower is faster)'}
+              unitLabel={paceLabel(k.id, unit)}
+              points={effortPts}
+              format={(y) => (k.measure === 'speed' ? String(y) : fmtDuration(y))}
+            />
           )}
-          {hrPts.length >= 2 && <Chart title="Average heart rate" unitLabel="bpm" color="var(--cyan)" points={hrPts} format={(y) => String(y)} />}
+          {g === 'hr' && <Chart title="Average heart rate" unitLabel="bpm" color="var(--cyan)" points={hrPts} format={(y) => String(y)} />}
 
-          {k && bests && (
+          {k && bests && (bests.longest || bests.fastest) && (
             <>
               <div className="section-head">
                 <span className="label">Bests</span>
               </div>
-              <section className="card list">
+              <div className="tiles two">
                 <Best label="Longest" a={bests.longest} value={(a) => fmtDist(a.distanceM!, a.kind, unit)} onOpen={setEditId} />
-                <Best label={k.measure === 'speed' ? 'Fastest speed' : 'Fastest pace'} a={bests.fastest} value={(a) => fmtEffort(a, unit)} onOpen={setEditId} />
+                <Best label={k.measure === 'speed' ? 'Fastest' : 'Fastest pace'} a={bests.fastest} value={(a) => fmtEffort(a, unit)} onOpen={setEditId} />
                 <Best label="Longest time" a={bests.longestTime} value={(a) => fmtDuration(a.durationS)} onOpen={setEditId} />
                 {k.elev && <Best label="Most climbing" a={bests.mostElev} value={(a) => `${fmtN(toElev(a.elevM!, unit))} ${elevUnit(unit)}`} onOpen={setEditId} />}
-                {k.minFast && <p className="fine">
-                    Fastest counts sessions of {Math.round(toDist(k.minFast, k.id, unit) * 10) / 10} {distUnit(k.id, unit)} or more.
-</p>}
-              </section>
+              </div>
             </>
           )}
 
           <div className="section-head">
-            <span className="label">Activities</span>
+            <span className="label">Recent</span>
           </div>
-          {[...list].reverse().slice(0, 30).map((a) => (
+          {[...list].reverse().slice(0, showAll ? 200 : 5).map((a) => (
             <ActivityRow key={a.id} a={a} unit={unit} onOpen={() => setEditId(a.id!)} />
           ))}
+          {list.length > 5 && (
+            <button className="btn link" onClick={() => setShowAll(!showAll)}>
+              {showAll ? 'Show less' : `Show all ${list.length}`}
+            </button>
+          )}
         </>
       )}
 
@@ -180,12 +199,12 @@ export function CardioProgress() {
 function Best({ label, a, value, onOpen }: { label: string; a?: Activity; value: (a: Activity) => string; onOpen: (id: number) => void }) {
   if (!a) return null;
   return (
-    <button className="pr-row plain" onClick={() => onOpen(a.id!)}>
-      <span className="pr-kind">
-        <Icon name="trophy" size={14} /> {label}
-      </span>
+    <button className="tile best-tile" onClick={() => onOpen(a.id!)}>
+      <small>
+        <Icon name="trophy" size={12} /> {label}
+      </small>
       <b>{value(a)}</b>
-      <small className="muted">{fmtDateLong(a.ts)}</small>
+      <small className="muted">{fmtDate(a.ts)}</small>
     </button>
   );
 }
@@ -193,18 +212,18 @@ function Best({ label, a, value, onOpen }: { label: string; a?: Activity; value:
 /** One activity in a list (Progress → Cardio, History). Tap to edit. */
 export function ActivityRow({ a, unit, onOpen }: { a: Activity; unit: Unit; onOpen: () => void }) {
   const k = kindInfo(a.kind);
-  const parts = [fmtDuration(a.durationS), a.distanceM ? fmtDist(a.distanceM, a.kind, unit) : '', fmtEffort(a, unit), a.hr ? `${a.hr} bpm` : ''].filter(Boolean);
+  const parts = [fmtDate(a.ts), fmtDuration(a.durationS), fmtEffort(a, unit), a.hr ? `${a.hr} bpm` : ''].filter(Boolean);
   return (
     <button className="card list-row act-row-card" onClick={onOpen}>
       <span className="act-ico">
-        <Icon name="route" size={18} />
+        <Icon name="run" size={18} />
       </span>
       <div className="grow">
-        <b className="ellipsis">{k.name}</b>
-        <small className="muted">
-          {fmtDateLong(a.ts)} · {parts.join(' · ')}
-        </small>
-        {a.note && <small className="muted ellipsis">{a.note}</small>}
+        <b className="ellipsis">
+          {k.name}
+          {a.distanceM ? ` · ${fmtDist(a.distanceM, a.kind, unit)}` : ''}
+        </b>
+        <small className="muted ellipsis">{parts.join(' · ')}</small>
       </div>
       <Icon name="chevron" size={16} className="dim" />
     </button>

@@ -47,7 +47,7 @@ export const fromElev = (v: number, unit: Unit) => (unit === 'lb' ? v * FT : v);
 export function fmtDist(m: number, kind: ActivityKind | 'all', unit: Unit) {
   const u = distUnit(kind, unit);
   const v = toDist(m, kind, unit);
-  return `${u === 'yd' || u === 'm' ? Math.round(v).toLocaleString() : v >= 100 ? Math.round(v).toLocaleString() : (Math.round(v * 100) / 100).toString()} ${u}`;
+  return `${u === 'yd' || u === 'm' ? Math.round(v).toLocaleString() : v >= 100 ? Math.round(v).toLocaleString() : (Math.round(v * 100) / 100).toString()} ${u}`;
 }
 
 /** 1:02:05, 45:10, 0:42 */
@@ -82,8 +82,8 @@ export const speedUnit = (unit: Unit) => (unit === 'lb' ? 'mph' : 'km/h');
 export function fmtEffort(a: Activity, unit: Unit) {
   const k = kindInfo(a.kind);
   if (!a.distanceM || !a.durationS) return '';
-  if (k.measure === 'speed') return `${(Math.round(speedOf(a, unit)! * 10) / 10).toFixed(1)} ${speedUnit(unit)}`;
-  return `${fmtDuration(paceOf(a, unit)!)} ${paceBase(a.kind, unit).label}`;
+  if (k.measure === 'speed') return `${(Math.round(speedOf(a, unit)! * 10) / 10).toFixed(1)} ${speedUnit(unit)}`;
+  return `${fmtDuration(paceOf(a, unit)!)} ${paceBase(a.kind, unit).label}`;
 }
 export const paceLabel = (kind: ActivityKind, unit: Unit) => (kindInfo(kind).measure === 'speed' ? speedUnit(unit) : paceBase(kind, unit).label);
 

@@ -10,7 +10,6 @@ import { StallSheet } from '../components/StallSheet';
 import { Icon } from '../components/Icon';
 import { ExerciseSheet } from '../components/ExerciseSheet';
 import { BodyWeightCard } from '../components/BodyWeight';
-import { CardioProgress } from '../components/CardioProgress';
 import { FATIGUE, capacity, fatigueProfile, priorLoss, repsAt } from '../fatigue';
 
 type Range = '1M' | '3M' | '6M' | '1Y' | 'All';
@@ -19,19 +18,10 @@ const RANGE_DAYS: Record<Range, number> = { '1M': 30, '3M': 91, '6M': 182, '1Y':
 
 export function ProgressScreen() {
   const [selected, setSelected] = useLocal<number | null>('progress.ex', null);
-  const [view, setView] = useLocal<'strength' | 'cardio'>('progress.view', 'strength');
-  if (selected != null && view === 'strength') return <Detail exId={selected} onBack={() => setSelected(null)} />;
+  if (selected != null) return <Detail exId={selected} onBack={() => setSelected(null)} />;
   return (
     <div className="screen">
-      <div className="seg">
-        <button className={view === 'strength' ? 'on' : ''} onClick={() => setView('strength')}>
-          Strength
-        </button>
-        <button className={view === 'cardio' ? 'on' : ''} onClick={() => setView('cardio')}>
-          Cardio
-        </button>
-      </div>
-      {view === 'strength' ? <Overview onPick={setSelected} /> : <CardioProgress />}
+      <Overview onPick={setSelected} />
     </div>
   );
 }
