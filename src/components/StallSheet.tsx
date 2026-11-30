@@ -5,6 +5,7 @@ import { fmtDate, muscleStats, stallAdvice, stallInfo, toSessions } from '../cal
 import { STALL_MIN_DAYS, STALL_SESSIONS } from '../science';
 import type { Unit } from '../types';
 import { Sheet } from './Sheet';
+import { t } from '../i18n';
 
 /** Explains why an exercise is flagged and what to try, using the lifter's own numbers. */
 export function StallSheet({ exId, onClose }: { exId: number; onClose: () => void }) {
@@ -24,12 +25,12 @@ export function StallSheet({ exId, onClose }: { exId: number; onClose: () => voi
   const advice = stallAdvice(data.sessions, data.ex, unit, data.weekly);
 
   return (
-    <Sheet title={data.ex?.name ?? 'Stall'} onClose={onClose}>
+    <Sheet title={data.ex ? t(data.ex.name) : t('Stall')} onClose={onClose}>
       <div className="stall-head">
-        <span className="badge warn">Stalled</span>
+        <span className="badge warn">{t('Stalled')}</span>
         <p className="muted sm">
-          {info.since} sessions without a new estimated-1RM best
-          {info.lastPrDate ? ` (last one ${fmtDate(info.lastPrDate)})` : ''}. Flagged after {STALL_SESSIONS} sessions and {STALL_MIN_DAYS / 7} weeks with no new best.
+          {t('{n} sessions without a new estimated-1RM best', { n: info.since })}
+          {info.lastPrDate ? ` (${t('last one {date}', { date: fmtDate(info.lastPrDate) })})` : ''}. {t('Flagged after {s} sessions and {w} weeks with no new best.', { s: STALL_SESSIONS, w: STALL_MIN_DAYS / 7 })}
         </p>
       </div>
       <div className="advice">
@@ -40,7 +41,7 @@ export function StallSheet({ exId, onClose }: { exId: number; onClose: () => voi
           </div>
         ))}
       </div>
-      <p className="fine">Based on ACSM progression guidance and deload research. See Settings → The science.</p>
+      <p className="fine">{t('Based on ACSM progression guidance and deload research. See Settings → The science.')}</p>
     </Sheet>
   );
 }

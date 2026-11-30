@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db';
 import { useLocal } from '../store';
+import { t } from '../i18n';
 import { DAY, bestOf, fmtDateLong, fmtLoad, fmtLoadU, fmtN, fmtW, prTimeline, stallInfo, toDisplay, toSessions, workoutStarts } from '../calc';
 import { E1RM_MAX_RELIABLE_REPS, STALL_MIN_DAYS, STALL_SESSIONS } from '../science';
 import type { Session, SetEntry, Unit } from '../types';
@@ -55,7 +56,7 @@ function Overview({ onPick }: { onPick: (id: number) => void }) {
         .sort((a, b) => b.last.date - a.last.date);
     }, []) ?? [];
 
-  const filtered = rows.filter((r) => r.ex.name.toLowerCase().includes(q.trim().toLowerCase()));
+  const filtered = rows.filter((r) => r.ex.name.toLowerCase().includes(q.trim().toLowerCase()) || t(r.ex.name).toLowerCase().includes(q.trim().toLowerCase()));
   const stalled = rows.filter((r) => r.stall.stalled).length;
 
   return (
@@ -64,12 +65,12 @@ function Overview({ onPick }: { onPick: (id: number) => void }) {
       {rows.length > 0 && (
         <div className="tiles two">
           <div className="tile">
-            <small>Exercises tracked</small>
+            <small>{t('Exercises tracked')}</small>
             <b>{rows.length}</b>
           </div>
           <div className={`tile ${stalled ? 'warn' : ''}`}>
-            <small title={`${STALL_SESSIONS}+ sessions and ${STALL_MIN_DAYS / 7}+ weeks without a new best`}>
-              Stalled lifts
+            <small title={t('{n}+ sessions and {w}+ weeks without a new best', { n: STALL_SESSIONS, w: STALL_MIN_DAYS / 7 })}>
+              {t('Stalled lifts')}
             </small>
             <b>{stalled}</b>
           </div>
@@ -77,18 +78,18 @@ function Overview({ onPick }: { onPick: (id: number) => void }) {
       )}
       <div className="search-box">
         <Icon name="search" size={18} />
-        <input placeholder="Search exercises…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input placeholder={t('Search exercises…')} value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
-      {rows.length === 0 && <div className="empty card">Log a workout and every exercise gets its own strength and volume graphs here.</div>}
+      {rows.length === 0 && <div className="empty card">{t('Log a workout and every exercise gets its own strength and volume graphs here.')}</div>}
       {filtered.map((r) => (
         <button key={r.ex.id} className="card list-row" onClick={() => onPick(r.ex.id!)}>
           <div className="grow">
-            <b className="ellipsis">{r.ex.name}</b>
+            <b className="ellipsis">{t(r.ex.name)}</b>
             <small className="muted ellipsis">
-              e1RM {fmtW(r.last.e1rm, unit)} {unit} · {r.sessions.length} session{r.sessions.length === 1 ? '' : 's'}
+              e1RM {fmtW(r.last.e1rm, unit)} {unit} · {r.sessions.length === 1 ? t('{n} session', { n: 1 }) : t('{n} sessions', { n: r.sessions.length })}
             </small>
           </div>
-          {r.stall.stalled ? <span className="badge warn">Stalled</span> : <Sparkline values={r.sessions.slice(-12).map((s) => s.e1rm)} />}
+          {r.stall.stalled ? <span className="badge warn">{t('Stalled')}</span> : <Sparkline values={r.sessions.slice(-12).map((s) => s.e1rm)} />}
           <span className={`delta ${r.delta > 0.05 ? 'up' : r.delta < -0.05 ? 'down' : ''}`}>
             {r.delta > 0 ? '+' : ''}
             {r.delta.toFixed(1)}%
@@ -122,10 +123,10 @@ function Detail({ exId, onBack }: { exId: number; onBack: () => void }) {
     <div className="screen">
       <div className="sub-head">
         <button className="btn ghost" onClick={onBack}>
-          <Icon name="back" size={18} /> All
+          <Icon name="back" size={18} /> {t('All')}
         </button>
-        <h2 className="ellipsis grow">{ex?.name}</h2>
-        <button className="icon-btn" aria-label="Edit exercise" onClick={() => setEditing(true)}>
+        <h2 className="ellipsis grow">{ex ? t(ex.name) : ''}</h2>
+        <button className="icon-btn" aria-label={t('Edit exercise')} onClick={() => setEditing(true)}>
           <Icon name="edit" size={18} />
         </button>
       </div>
@@ -135,8 +136,8 @@ function Detail({ exId, onBack }: { exId: number; onBack: () => void }) {
         <button className="card stall-banner" onClick={() => setStallOpen(true)}>
           <Icon name="alert" size={20} />
           <div className="grow">
-            <b>Stalled for {stall.since} sessions</b>
-            <small>Tap for what to try next</small>
+            <b>{t('Stalled for {n} sessions', { n: stall.since })}</b>
+            <small>{t('Tap for what to try next')}</small>
           </div>
           <Icon name="chevron" size={16} />
         </button>
@@ -144,23 +145,23 @@ function Detail({ exId, onBack }: { exId: number; onBack: () => void }) {
 
       <div className="tiles">
         <div className="tile">
-          <small>Best e1RM</small>
+          <small>{t('Best e1RM')}</small>
           <b>
             {fmtW(best.e1rm, unit)} <i>{unit}</i>
           </b>
         </div>
         <div className="tile">
-          <small>Heaviest</small>
+          <small>{t('Heaviest')}</small>
           <b>
             {ex?.load === 'bodyweight' ? fmtLoad({ weight: best.added, bw: 0 }, unit) : fmtW(best.weight, unit)} <i>{unit}</i>
           </b>
         </div>
         <div className="tile">
-          <small>Sessions</small>
+          <small>{t('Sessions')}</small>
           <b>{all.length}</b>
         </div>
         <div className="tile">
-          <small>Total volume</small>
+          <small>{t('Total volume')}</small>
           <b>
             {fmtN(toDisplay(totalVolume, unit))} <i>{unit}</i>
           </b>
@@ -170,35 +171,35 @@ function Detail({ exId, onBack }: { exId: number; onBack: () => void }) {
       <div className="chips center">
         {RANGES.map((r) => (
           <button key={r} className={`chip ${range === r ? 'on' : ''}`} onClick={() => setRange(r)}>
-            {r}
+            {t(r)}
           </button>
         ))}
       </div>
 
       <div className="section-head">
-        <span className="label">Strength</span>
+        <span className="label">{t('Strength')}</span>
       </div>
-      <Chart title="Estimated 1RM" unitLabel={unit} points={s.map((x) => ({ x: x.date, y: w(x.e1rm) }))} format={(y) => String(y)} />
-      {highReps && <p className="fine">Some sets here are over {E1RM_MAX_RELIABLE_REPS} reps, where 1RM estimates get less accurate.</p>}
-      <Chart title="Top set weight" unitLabel={unit} color="var(--cyan)" points={s.map((x) => ({ x: x.date, y: w(x.topWeight) }))} format={(y) => String(y)} />
+      <Chart title={t('Estimated 1RM')} unitLabel={unit} points={s.map((x) => ({ x: x.date, y: w(x.e1rm) }))} format={(y) => String(y)} />
+      {highReps && <p className="fine">{t('Some sets here are over {n} reps, where 1RM estimates get less accurate.', { n: E1RM_MAX_RELIABLE_REPS })}</p>}
+      <Chart title={t('Top set weight')} unitLabel={unit} color="var(--cyan)" points={s.map((x) => ({ x: x.date, y: w(x.topWeight) }))} format={(y) => String(y)} />
 
       <div className="section-head">
-        <span className="label">Volume</span>
+        <span className="label">{t('Volume')}</span>
       </div>
-      <Chart title="Session volume" unitLabel={unit} kind="bar" points={s.map((x) => ({ x: x.date, y: w(x.volume) }))} format={(y) => fmtN(y)} />
-      <Chart title="Total reps" kind="bar" color="var(--cyan)" points={s.map((x) => ({ x: x.date, y: x.reps }))} format={(y) => String(y)} />
+      <Chart title={t('Session volume')} unitLabel={unit} kind="bar" points={s.map((x) => ({ x: x.date, y: w(x.volume) }))} format={(y) => fmtN(y)} />
+      <Chart title={t('Total reps')} kind="bar" color="var(--cyan)" points={s.map((x) => ({ x: x.date, y: x.reps }))} format={(y) => String(y)} />
 
       <FatigueCard sets={sets} unit={unit} topKg={best.weight} />
 
       <div className="section-head">
-        <span className="label">Personal records</span>
+        <span className="label">{t('Personal records')}</span>
       </div>
       <section className="card list">
-        {prs.length === 0 && <div className="empty">No records broken yet. Keep pushing.</div>}
+        {prs.length === 0 && <div className="empty">{t('No records broken yet. Keep pushing.')}</div>}
         {prs.slice(0, 15).map((p, i) => (
           <div key={i} className="pr-row">
             <span className="pr-kind">
-              <Icon name="trophy" size={14} /> {p.kind}
+              <Icon name="trophy" size={14} /> {t(p.kind)}
             </span>
             <b>
               {fmtLoadU(p, unit)} × {p.reps}
@@ -224,37 +225,47 @@ function FatigueCard({ sets, unit, topKg }: { sets: SetEntry[]; unit: Unit; topK
   return (
     <>
       <div className="section-head">
-        <span className="label">Fatigue between sets</span>
+        <span className="label">{t('Fatigue between sets')}</span>
       </div>
       <section className="card fatigue-card">
         {p.status === 'learning' ? (
           <p className="muted sm">
-            Still learning. It needs {FATIGUE.minExamples} back-to-back sets with normal rest across {FATIGUE.minSessions} sessions (has {p.examples} from {p.sessions}). Log sets as you
-            do them so rest times are real. Adding RIR (tap the chip on a set) makes it much more accurate.
+            {t('Still learning. It needs {n} back-to-back sets with normal rest across {s} sessions (has {e} from {c}). Log sets as you do them so rest times are real. Adding RIR (tap the chip on a set) makes it much more accurate.', {
+              n: FATIGUE.minExamples,
+              s: FATIGUE.minSessions,
+              e: p.examples,
+              c: p.sessions,
+            })}
           </p>
         ) : (
           <>
             <div className="fatigue-rows">
               {[60, 120, 180].map((r) => (
                 <div key={r} className="fatigue-row">
-                  <span className="muted">{r / 60} min rest</span>
+                  <span className="muted">{t('{n} min rest', { n: r / 60 })}</span>
                   <b>−{(lossAt(r) * 100).toFixed(1)}%</b>
-                  <small className="muted">≈ {repsLost(r).toFixed(1)} reps per set</small>
+                  <small className="muted">{t('≈ {n} reps per set', { n: repsLost(r).toFixed(1) })}</small>
                 </div>
               ))}
             </div>
             <p className="muted sm">
-              You tire {p.scale > 1.15 ? `${Math.round((p.scale - 1) * 100)}% faster` : p.scale < 0.87 ? `${Math.round((1 - p.scale) * 100)}% slower` : 'about the same'} than the research
-              average on this lift. Based on {p.examples} set pairs from {p.sessions} sessions.
+              {p.scale > 1.15
+                ? t('You tire {n}% faster than the research average on this lift.', { n: Math.round((p.scale - 1) * 100) })
+                : p.scale < 0.87
+                  ? t('You tire {n}% slower than the research average on this lift.', { n: Math.round((1 - p.scale) * 100) })
+                  : t('You tire about the same as the research average on this lift.')}{' '}
+              {t('Based on {n} set pairs from {s} sessions.', { n: p.examples, s: p.sessions })}
             </p>
             {p.status === 'ready' ? (
               <p className="muted sm">
-                Checked against your own history: 80% of predictions landed within ±{Math.max(1, Math.round(p.p80 ?? 1))} rep{Math.round(p.p80 ?? 1) > 1 ? 's' : ''}.
+                {Math.round(p.p80 ?? 1) > 1
+                  ? t('Checked against your own history: 80% of predictions landed within ±{n} reps.', { n: Math.max(1, Math.round(p.p80 ?? 1)) })
+                  : t('Checked against your own history: 80% of predictions landed within ±{n} rep.', { n: Math.max(1, Math.round(p.p80 ?? 1)) })}
               </p>
             ) : (
-              <p className="muted sm">Your sets vary too much to predict reliably yet ({p.p80?.toFixed(1)} reps off in 80% of checks), so workout predictions stay hidden.</p>
+              <p className="muted sm">{t('Your sets vary too much to predict reliably yet ({n} reps off in 80% of checks), so workout predictions stay hidden.', { n: p.p80?.toFixed(1) ?? '' })}</p>
             )}
-            {p.targetStyle && <p className="muted sm">You usually stop at the same rep target, so this reflects how you train, not how tired going all-out would make you. Logging RIR fixes that.</p>}
+            {p.targetStyle && <p className="muted sm">{t('You usually stop at the same rep target, so this reflects how you train, not how tired going all-out would make you. Logging RIR fixes that.')}</p>}
           </>
         )}
       </section>

@@ -1,3 +1,4 @@
+import { locale, t } from '../i18n';
 import { useMemo, useState } from 'react';
 import { fmtDateLong, fmtN, startOfDay, startOfWeek } from '../calc';
 
@@ -36,7 +37,7 @@ export function Heatmap({ days, weeks = 18, unit }: { days: Map<number, { volume
         // A label needs ~3 columns; drop the previous one if this month starts too close to it.
         const prev = months[months.length - 1];
         if (prev && w + 1 - prev.col < 3) months.pop();
-        if (w < weeks - 2) months.push({ col: w + 1, label: new Date(cells[w * 7].ts).toLocaleDateString(undefined, { month: 'short' }) });
+        if (w < weeks - 2) months.push({ col: w + 1, label: new Date(cells[w * 7].ts).toLocaleDateString(locale, { month: 'short' }) });
         lastM = m;
       }
     }
@@ -50,15 +51,15 @@ export function Heatmap({ days, weeks = 18, unit }: { days: Map<number, { volume
   return (
     <div className="heat">
       <div className="heat-head">
-        <span className="label">Training days</span>
+        <span className="label">{t('Training days')}</span>
         <span className="heat-read">
           {shown ? (
             <>
-              {fmtDateLong(shown.ts)} · {shown.n ? `${fmtN(shown.v)} ${unit}` : 'rest'}
+              {fmtDateLong(shown.ts)} · {shown.n ? `${fmtN(shown.v)} ${unit}` : t('rest')}
             </>
           ) : (
             <>
-              {active} in {weeks} weeks
+              {t('{n} in {w} weeks', { n: active, w: weeks })}
             </>
           )}
         </span>
@@ -81,11 +82,11 @@ export function Heatmap({ days, weeks = 18, unit }: { days: Map<number, { volume
         ))}
       </div>
       <div className="heat-legend">
-        <span>Less</span>
+        <span>{t('Less')}</span>
         {[0, 1, 2, 3, 4].map((l) => (
           <i key={l} className={`hc l${l}`} />
         ))}
-        <span>More</span>
+        <span>{t('More')}</span>
       </div>
     </div>
   );

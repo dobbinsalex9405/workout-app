@@ -15,8 +15,10 @@ import { StallSheet } from '../components/StallSheet';
 import { BUILD, PLATFORM, openUpdate, type UpdateInfo } from '../update';
 import { ExerciseSheet } from '../components/ExerciseSheet';
 import { Icon } from '../components/Icon';
+import { planName } from '../components/PlanToggles';
+import { t } from '../i18n';
 
-const TYPE_LABEL: Record<SetType, string> = { normal: 'Set', warmup: 'Warm', drop: 'Drop', myo: 'Myo', failure: 'Fail' };
+const TYPE_LABEL: Record<SetType, string> = { normal: t('Set'), warmup: t('Warm'), drop: t('Drop'), myo: t('Myo'), failure: t('Fail') };
 /** RIR chip: blank → 0 → 1 → 2 → 3 → 4+ → blank. */
 const nextRir = (r?: number) => (r == null ? 0 : r >= 5 ? undefined : r + 1);
 /** Default reps for a myo-rep mini-set. */
@@ -26,7 +28,7 @@ type Draft = { w: string; r: string; t: SetType; parent?: number };
 export async function startWorkout(from?: { plan?: Plan; repeat?: boolean }): Promise<boolean> {
   const active = await db.workouts.filter((w) => !w.endedAt).first();
   if (active) {
-    alert('Finish or discard your current workout first.');
+    alert(t('Finish or discard your current workout first.'));
     return false;
   }
   let ids: number[] = [];
@@ -98,9 +100,9 @@ function AutoEndedNote() {
     <section className="card auto-ended">
       <Icon name="info" size={18} />
       <p className="grow sm">
-        <b>{note.name}</b> was ended automatically after {AUTO_END_MINUTES} minutes without a logged set. {note.sets} set{note.sets === 1 ? '' : 's'} saved; it's timed to your last set.
+        <b>{planName(note.name)}</b> {t('was ended automatically after {n} minutes without a logged set.', { n: AUTO_END_MINUTES })} {note.sets === 1 ? t("1 set saved; it's timed to your last set.") : t("{n} sets saved; it's timed to your last set.", { n: note.sets })}
       </p>
-      <button className="icon-btn sm" aria-label="Dismiss" onClick={() => setNote(null)}>
+      <button className="icon-btn sm" aria-label={t('Dismiss')} onClick={() => setNote(null)}>
         <Icon name="close" size={15} />
       </button>
     </section>
@@ -116,15 +118,15 @@ function UpdateBanner() {
       <Icon name="download" size={18} />
       <div className="grow">
         <p className="sm">
-          <b>Update available</b> · build {info.build}
+          <b>{t('Update available')}</b> · {t('build {n}', { n: info.build })}
           {info.notes && <span className="muted"> · {info.notes}</span>}
         </p>
-        <small className="muted">{PLATFORM === 'ios' ? 'Opens AltStore: tap Update under My Apps.' : 'Downloads the new APK; install it over this one. Your data stays.'}</small>
+        <small className="muted">{PLATFORM === 'ios' ? t('Opens AltStore: tap Update under My Apps.') : t('Downloads the new APK; install it over this one. Your data stays.')}</small>
         <button className="btn primary" onClick={openUpdate}>
-          {PLATFORM === 'ios' ? 'Open AltStore' : 'Download update'}
+          {PLATFORM === 'ios' ? t('Open AltStore') : t('Download update')}
         </button>
       </div>
-      <button className="icon-btn sm" aria-label="Later" onClick={() => setDismissed(info.build)}>
+      <button className="icon-btn sm" aria-label={t('Later')} onClick={() => setDismissed(info.build)}>
         <Icon name="close" size={15} />
       </button>
     </section>
@@ -142,27 +144,27 @@ function Idle() {
       <AutoEndedNote />
       <section className="card hero">
         <div className="hero-glow" />
-        <span className="label">Ready</span>
-        <h2 className="hero-title">Start a session</h2>
+        <span className="label">{t('Ready')}</span>
+        <h2 className="hero-title">{t('Start a session')}</h2>
         <button className="btn primary big" onClick={() => startWorkout()}>
-          <Icon name="plus" size={20} /> Empty workout
+          <Icon name="plus" size={20} /> {t('Empty workout')}
         </button>
         {hasHistory && (
           <button className="btn secondary big" onClick={() => startWorkout({ repeat: true })}>
-            <Icon name="repeat" size={19} /> Repeat last workout
+            <Icon name="repeat" size={19} /> {t('Repeat last workout')}
           </button>
         )}
       </section>
 
       <div className="section-head">
-        <span className="label">From a plan</span>
+        <span className="label">{t('From a plan')}</span>
       </div>
-      {plans.length === 0 && <div className="empty card">Make plans in the Plans tab to start them in one tap.</div>}
+      {plans.length === 0 && <div className="empty card">{t('Make plans in the Plans tab to start them in one tap.')}</div>}
       {plans.map((p) => (
         <button key={p.id} className="card plan-quick" onClick={() => startWorkout({ plan: p })}>
           <div className="grow">
-            <b className="ellipsis">{p.name}</b>
-            <small className="muted ellipsis">{p.exerciseIds.map((id) => names?.get(id)).filter(Boolean).join(' · ') || 'No exercises yet'}</small>
+            <b className="ellipsis">{planName(p.name)}</b>
+            <small className="muted ellipsis">{p.exerciseIds.map((id) => names?.get(id)).filter(Boolean).map((n) => t(n!)).join(' · ') || t('No exercises yet')}</small>
           </div>
           <span className="play">
             <Icon name="play" size={18} />
@@ -176,11 +178,11 @@ function Idle() {
 function Elapsed({ since }: { since: number }) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 15000);
-    return () => clearInterval(t);
+    const iv = setInterval(() => setNow(Date.now()), 15000);
+    return () => clearInterval(iv);
   }, []);
   const m = Math.max(0, Math.floor((now - since) / 60000));
-  return <span className="elapsed">{m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m} min`}</span>;
+  return <span className="elapsed">{m >= 60 ? t('{h}h {m}m', { h: Math.floor(m / 60), m: m % 60 }) : t('{m} min', { m })}</span>;
 }
 
 function Active({ workout, unit }: { workout: Workout; unit: Unit }) {
@@ -194,12 +196,12 @@ function Active({ workout, unit }: { workout: Workout; unit: Unit }) {
 
   const finish = async () => {
     if (setCount === 0) {
-      if (confirm('No sets logged. Discard this workout?')) await deleteWorkout(workout.id!);
+      if (confirm(t('No sets logged. Discard this workout?'))) await deleteWorkout(workout.id!);
       return;
     }
     if (workout.planId) {
       const plan = await db.plans.get(workout.planId);
-      if (plan && plan.exerciseIds.join() !== workout.exerciseIds.join() && confirm(`Update the "${plan.name}" plan with this workout's exercise list?`)) {
+      if (plan && plan.exerciseIds.join() !== workout.exerciseIds.join() && confirm(t('Update the "{name}" plan with this workout\'s exercise list?', { name: planName(plan.name) }))) {
         await db.plans.update(plan.id!, { exerciseIds: [...workout.exerciseIds] });
       }
     }
@@ -207,33 +209,33 @@ function Active({ workout, unit }: { workout: Workout; unit: Unit }) {
   };
 
   const discard = async () => {
-    if (confirm('Discard this workout and all its sets?')) await deleteWorkout(workout.id!);
+    if (confirm(t('Discard this workout and all its sets?'))) await deleteWorkout(workout.id!);
   };
 
   return (
     <div className="screen">
       <div className="workout-head">
         <div className="grow">
-          <input className="title-input" value={workout.name} aria-label="Workout name" onChange={(e) => db.workouts.update(workout.id!, { name: e.target.value })} />
+          <input className="title-input" value={workout.name} aria-label={t('Workout name')} onChange={(e) => db.workouts.update(workout.id!, { name: e.target.value })} />
           <small className="muted">
             <span className="live-dot" /> <Elapsed since={workout.startedAt} /> · {fmtDateLong(workout.startedAt)}
           </small>
         </div>
         <button className="btn primary" onClick={finish}>
-          <Icon name="check" size={18} /> Finish
+          <Icon name="check" size={18} /> {t('Finish')}
         </button>
       </div>
 
-      {workout.exerciseIds.length === 0 && <div className="empty card">Add your first exercise to get going.</div>}
+      {workout.exerciseIds.length === 0 && <div className="empty card">{t('Add your first exercise to get going.')}</div>}
       {workout.exerciseIds.map((id) => (
         <ExerciseCard key={id} workout={workout} exId={id} unit={unit} />
       ))}
 
       <button className="btn secondary big" onClick={() => setPicking(true)}>
-        <Icon name="plus" size={20} /> Add exercise
+        <Icon name="plus" size={20} /> {t('Add exercise')}
       </button>
       <button className="btn link danger" onClick={discard}>
-        Discard workout
+        {t('Discard workout')}
       </button>
 
       <RestTimer workoutId={workout.id!} />
@@ -283,7 +285,8 @@ function ExerciseCard({ workout, exId, unit }: { workout: Workout; exId: number;
   const lastInChain = chain[chain.length - 1];
 
   const working = sets.filter(isStrengthSet);
-  const hint: SetEntry | undefined = working[working.length - 1] ?? prev[working.length] ?? prev[prev.length - 1];
+  // Follow last session set by set (set 3 suggests last time's set 3); past where it ended, repeat this session's last set.
+  const hint: SetEntry | undefined = prev[working.length] ?? working[working.length - 1];
   let hintW = hint ? fmtW(isBW ? addedOf(hint) : hint.weight, unit) : '';
   let hintR = hint ? String(hint.reps) : '';
   if (head && lastInChain) {
@@ -328,14 +331,15 @@ function ExerciseCard({ workout, exId, unit }: { workout: Workout; exId: number;
 
   const deleteSet = async (s: SetEntry) => {
     const kids = sets.filter((x) => x.parent === s.id);
-    const word = s.type === 'drop' ? 'drop' : 'mini-set';
-    if (kids.length && !confirm(`Delete this set and its ${kids.length} ${word}${kids.length === 1 ? '' : 's'}?`)) return;
+    const nk = kids.length;
+    const msg = s.type === 'drop' ? (nk === 1 ? t('Delete this set and its 1 drop?') : t('Delete this set and its {n} drops?', { n: nk })) : nk === 1 ? t('Delete this set and its 1 mini-set?') : t('Delete this set and its {n} mini-sets?', { n: nk });
+    if (nk && !confirm(msg)) return;
     await db.sets.bulkDelete([s.id!, ...kids.map((k) => k.id!)]);
     if (draft.parent === s.id) setDraft({ w: '', r: '', t: 'normal' });
   };
 
   const removeExercise = async () => {
-    if (sets.length && !confirm(`Remove ${ex?.name} and its ${sets.length} logged sets from this workout?`)) return;
+    if (sets.length && !confirm(sets.length === 1 ? t('Remove {name} and its 1 logged set from this workout?', { name: t(ex?.name ?? '') }) : t('Remove {name} and its {n} logged sets from this workout?', { name: t(ex?.name ?? ''), n: sets.length }))) return;
     await db.sets.where('workoutId').equals(workout.id!).and((s) => s.exerciseId === exId).delete();
     await db.workouts.update(workout.id!, { exerciseIds: workout.exerciseIds.filter((i) => i !== exId) });
   };
@@ -346,25 +350,25 @@ function ExerciseCard({ workout, exId, unit }: { workout: Workout; exId: number;
     <section ref={card} className={`card ex ${flash ? 'focus-flash' : ''}`}>
       <div className="ex-head">
         <div className="grow">
-          <h3 className="ellipsis">{ex?.name ?? '…'}</h3>
-          <small className="muted ellipsis">{ex?.primary.map((m) => MUSCLES[m].name).join(' · ')}</small>
+          <h3 className="ellipsis">{ex ? t(ex.name) : '…'}</h3>
+          <small className="muted ellipsis">{ex?.primary.map((m) => t(MUSCLES[m].name)).join(' · ')}</small>
         </div>
         {stall.stalled && (
           <button className="badge warn tap" onClick={() => setStallOpen(true)}>
-            <Icon name="alert" size={13} /> Stalled
+            <Icon name="alert" size={13} /> {t('Stalled')}
           </button>
         )}
-        <button className="icon-btn" aria-label="Edit exercise" onClick={() => setEditing(true)}>
+        <button className="icon-btn" aria-label={t('Edit exercise')} onClick={() => setEditing(true)}>
           <Icon name="edit" size={17} />
         </button>
-        <button className="icon-btn" aria-label="Remove exercise" onClick={removeExercise}>
+        <button className="icon-btn" aria-label={t('Remove exercise')} onClick={removeExercise}>
           <Icon name="close" size={18} />
         </button>
       </div>
 
       {prev.length > 0 && (
         <div className="prev ellipsis">
-          <span className="label">Last</span> {prev.map((s) => `${fmtLoad(s, unit)}×${s.reps}`).join('  ·  ')}
+          <span className="label">{t('Last')}</span> {prev.map((s) => `${fmtLoad(s, unit)}×${s.reps}`).join('  ·  ')}
         </div>
       )}
 
@@ -375,7 +379,6 @@ function ExerciseCard({ workout, exId, unit }: { workout: Workout; exId: number;
             const w = isWorking(s);
             if (w) n++;
             const kids = sets.filter((x) => x.parent === s.id);
-            const word = s.type === 'drop' ? 'drop' : 'mini-set';
             return (
               <div key={s.id} className={`set ${s.type} ${kids.length ? 'chain' : ''}`}>
                 <span className="n">{w ? n : 'W'}</span>
@@ -383,15 +386,15 @@ function ExerciseCard({ workout, exId, unit }: { workout: Workout; exId: number;
                   <div className="set-line">
                     <span className="v">
                       {fmtLoad(s, unit)}
-                      {fmtLoad(s, unit) !== 'BW' && <small> {unit}</small>} × {s.reps}
+                      {fmtLoad(s, unit) !== t('BW') && <small> {unit}</small>} × {s.reps}
                     </span>
                     {s.type === 'drop' || s.type === 'myo' || s.type === 'failure' ? <span className={`tag ${s.type}`}>{TYPE_LABEL[s.type]}</span> : null}
                     {w && s.type !== 'failure' && (
-                      <button className={`rir-chip ${s.rir != null ? 'on' : ''}`} aria-label="Reps in reserve: tap to change" onClick={() => db.sets.update(s.id!, { rir: nextRir(s.rir) })}>
+                      <button className={`rir-chip ${s.rir != null ? 'on' : ''}`} aria-label={t('Reps in reserve: tap to change')} onClick={() => db.sets.update(s.id!, { rir: nextRir(s.rir) })}>
                         RIR {s.rir == null ? '–' : s.rir >= 5 ? '4+' : s.rir}
                       </button>
                     )}
-                    {w && !s.prs?.length && !kids.length && <span className="muted xs e1">e1RM {fmtW(e1rm(s.weight, s.reps), unit)}</span>}
+                    {w && !s.prs?.length && !kids.length && <span className="muted xs e1">{t('e1RM {w}', { w: fmtW(e1rm(s.weight, s.reps), unit) })}</span>}
                     {s.prs?.length ? (
                       <span className="pr-chip">
                         <Icon name="trophy" size={12} /> PR
@@ -401,14 +404,14 @@ function ExerciseCard({ workout, exId, unit }: { workout: Workout; exId: number;
                   {kids.length > 0 && (
                     <div className="chain-segs">
                       {kids.map((k) => (
-                        <button key={k.id} className="seg-chip" title="Tap to delete" onClick={() => confirm(`Delete this ${word}?`) && db.sets.delete(k.id!)}>
+                        <button key={k.id} className="seg-chip" title={t('Tap to delete')} onClick={() => confirm(s.type === 'drop' ? t('Delete this drop?') : t('Delete this mini-set?')) && db.sets.delete(k.id!)}>
                           {s.type === 'drop' ? `↘ ${fmtLoad(k, unit)}×${k.reps}` : `+${k.reps}`}
                         </button>
                       ))}
                     </div>
                   )}
                 </div>
-                <button className="icon-btn sm" aria-label="Delete set" onClick={() => deleteSet(s)}>
+                <button className="icon-btn sm" aria-label={t('Delete set')} onClick={() => deleteSet(s)}>
                   <Icon name="close" size={15} />
                 </button>
               </div>
@@ -419,7 +422,7 @@ function ExerciseCard({ workout, exId, unit }: { workout: Workout; exId: number;
 
       {warm && draft.t !== 'warmup' && (
         <button className="warm-btn" onClick={() => setDraft({ w: String(warm.weight), r: String(warm.reps), t: 'warmup' })}>
-          <Icon name="flame" size={15} /> Warm-up set · {warm.weight} {unit} × {warm.reps}
+          <Icon name="flame" size={15} /> {t('Warm-up set · {w} {unit} × {r}', { w: warm.weight, unit, r: warm.reps })}
           <small>{Math.round(warmPct * 100)}%</small>
         </button>
       )}
@@ -430,39 +433,39 @@ function ExerciseCard({ workout, exId, unit }: { workout: Workout; exId: number;
       {head && (
         <div className={`chain-bar ${head.type}`}>
           <div className="grow">
-            <b>{head.type === 'drop' ? `Drop set · ${chain.length - 1} drop${chain.length === 2 ? '' : 's'}` : `Myo-reps · ${chain.length - 1} mini-set${chain.length === 2 ? '' : 's'}`}</b>
+            <b>{head.type === 'drop' ? (chain.length === 2 ? t('Drop set · 1 drop') : t('Drop set · {n} drops', { n: chain.length - 1 })) : chain.length === 2 ? t('Myo-reps · 1 mini-set') : t('Myo-reps · {n} mini-sets', { n: chain.length - 1 })}</b>
             <small>
               {head.type === 'drop'
-                ? 'Strip ~20–25% and go again right away, no rest.'
-                : `Rest 3–5 deep breaths, then ~${MYO_MINI_REPS} reps at ${fmtLoadU(head, unit)}. Stop when you can't get 3.`}
+                ? t('Strip ~20–25% and go again right away, no rest.')
+                : t("Rest 3–5 deep breaths, then ~{n} reps at {load}. Stop when you can't get 3.", { n: MYO_MINI_REPS, load: fmtLoadU(head, unit) })}
             </small>
           </div>
           <button className="btn secondary sm" onClick={endChain}>
-            Done
+            {t('Done')}
           </button>
         </div>
       )}
 
       <div className="entry">
-        <button className={`type-btn ${draft.t} ${head ? 'chain' : ''}`} onClick={() => !head && setTypeOpen(true)} aria-label={`Set type: ${draft.t}. Tap to change`} disabled={!!head}>
-          {head ? (head.type === 'drop' ? '↘ Drop' : '+ Mini') : TYPE_LABEL[draft.t]}
+        <button className={`type-btn ${draft.t} ${head ? 'chain' : ''}`} onClick={() => !head && setTypeOpen(true)} aria-label={t('Set type: {type}. Tap to change', { type: TYPE_LABEL[draft.t] })} disabled={!!head}>
+          {head ? (head.type === 'drop' ? t('↘ Drop') : t('+ Mini')) : TYPE_LABEL[draft.t]}
         </button>
         <label className="field">
           {isBW && (
-            <button className="sign-btn" aria-label="Switch between added weight and assistance" onClick={() => setDraft({ ...draft, w: (draft.w || hintW || '0').startsWith('-') ? (draft.w || hintW).slice(1) : `-${draft.w || hintW || ''}` })}>
+            <button className="sign-btn" aria-label={t('Switch between added weight and assistance')} onClick={() => setDraft({ ...draft, w: (draft.w || hintW || '0').startsWith('-') ? (draft.w || hintW).slice(1) : `-${draft.w || hintW || ''}` })}>
               ±
             </button>
           )}
-          <input inputMode="decimal" enterKeyHint="next" placeholder={hintW || '0'} value={draft.w} onChange={(e) => setDraft({ ...draft, w: e.target.value })} aria-label={isBW ? 'Added weight (negative for assisted)' : 'Weight'} />
-          <small>{isBW ? `BW + ${unit}` : unit}</small>
+          <input inputMode="decimal" enterKeyHint="next" placeholder={hintW || '0'} value={draft.w} onChange={(e) => setDraft({ ...draft, w: e.target.value })} aria-label={isBW ? t('Added weight (negative for assisted)') : t('Weight')} />
+          <small>{isBW ? t('BW + {unit}', { unit }) : unit}</small>
         </label>
         <span className="x">×</span>
         <label className="field">
           <input inputMode="numeric" enterKeyHint="done" placeholder={hintR || '0'} value={draft.r} onChange={(e) => setDraft({ ...draft, r: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && log()} />
-          <small>reps</small>
+          <small>{t('reps')}</small>
         </label>
         <button className="btn primary log" onClick={log}>
-          Log
+          {t('Log')}
         </button>
       </div>
 
@@ -471,8 +474,8 @@ function ExerciseCard({ workout, exId, unit }: { workout: Workout; exId: number;
       {typeOpen && (
         <SetTypeSheet
           value={draft.t}
-          onPick={(t) => {
-            setDraft({ ...draft, t, parent: undefined });
+          onPick={(ty) => {
+            setDraft({ ...draft, t: ty, parent: undefined });
             setTypeOpen(false);
           }}
           onClose={() => setTypeOpen(false)}

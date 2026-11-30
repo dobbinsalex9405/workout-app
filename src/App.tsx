@@ -15,6 +15,8 @@ import { LaunchIntro } from './components/LaunchIntro';
 import { CardioScreen } from './components/CardioProgress';
 import { Guide, WHATS_NEW_ID } from './components/Guide';
 import { db } from './db';
+import { LangPicker } from './components/LangPicker';
+import { t } from './i18n';
 import { applyTheme, watchSystem, type Accent, type Mode } from './theme';
 
 const TABS: { id: string; label: string; icon: IconName }[] = [
@@ -46,15 +48,17 @@ export default function App() {
 
   // Guide / What's new: opened from the top bar or Settings, and once automatically.
   const [guide, setGuide] = useLocal<'guide' | 'whatsnew' | null>('ui.guide', null);
+  // Language: asked once, after the intro and before the guide.
+  const [lang] = useLocal<string | null>('lang', null);
   useEffect(() => {
-    if (intro) return;
+    if (intro || !lang) return;
     if (localStorage.getItem('whatsnew.seen') === WHATS_NEW_ID) return;
     void db.workouts.count().then((n) => {
       // New here: the full guide. Been using the app: just what changed.
       if (!localStorage.getItem('guide.seen') && n === 0) setGuide('guide');
       else setGuide('whatsnew');
     });
-  }, [intro, setGuide]);
+  }, [intro, lang, setGuide]);
   const closeGuide = () => {
     localStorage.setItem('guide.seen', '1');
     localStorage.setItem('whatsnew.seen', WHATS_NEW_ID);
@@ -128,16 +132,16 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <button className="icon-btn" aria-label="Cardio" onClick={() => setCardio(true)}>
+        <button className="icon-btn" aria-label={t('Cardio')} onClick={() => setCardio(true)}>
           <Icon name="run" size={23} />
         </button>
         <h1 key={tab} className="topbar-title">
-          {TABS[idx].label}
+          {t(TABS[idx].label)}
         </h1>
-        <button className="icon-btn" aria-label="Guide" onClick={() => setGuide('guide')}>
+        <button className="icon-btn" aria-label={t('Guide')} onClick={() => setGuide('guide')}>
           <Icon name="book" size={21} />
         </button>
-        <button className="icon-btn" aria-label="Settings" onClick={() => setSettings(true)}>
+        <button className="icon-btn" aria-label={t('Settings')} onClick={() => setSettings(true)}>
           <Icon name="settings" size={22} />
         </button>
       </header>
@@ -154,17 +158,18 @@ export default function App() {
       </main>
       <nav className="tabbar" style={{ ['--i' as string]: idx, ['--n' as string]: TABS.length }}>
         <span className="tab-pill" />
-        {TABS.map((t) => (
-          <button key={t.id} className={tab === t.id ? 'on' : ''} onClick={() => go(t.id)} aria-current={tab === t.id ? 'page' : undefined}>
-            <Icon name={t.icon} size={22} />
-            <small>{t.label}</small>
+        {TABS.map((tb) => (
+          <button key={tb.id} className={tab === tb.id ? 'on' : ''} onClick={() => go(tb.id)} aria-current={tab === tb.id ? 'page' : undefined}>
+            <Icon name={tb.icon} size={22} />
+            <small>{t(tb.label)}</small>
           </button>
         ))}
       </nav>
       {cardio && <CardioScreen onClose={() => setCardio(false)} />}
       {settings && <SettingsScreen onClose={() => setSettings(false)} />}
       <PRFlash />
-      {guide && !intro && <Guide whatsNew={guide === 'whatsnew'} onClose={closeGuide} />}
+      {!intro && !lang && <LangPicker />}
+      {guide && !intro && lang && <Guide whatsNew={guide === 'whatsnew'} onClose={closeGuide} />}
       {intro && <LaunchIntro onDone={endIntro} />}
     </div>
   );

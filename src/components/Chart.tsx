@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { fmtDate } from '../calc';
+import { t } from '../i18n';
 
 export interface Pt {
   x: number; // timestamp
@@ -25,7 +26,7 @@ export function Chart({ title, points, kind = 'line', color = 'var(--accent)', f
   const idx = sel != null && sel < n ? sel : n - 1;
   const shown = points[idx];
 
-  let body: React.ReactNode = <div className="empty">Not enough data yet</div>;
+  let body: React.ReactNode = <div className="empty">{t('Not enough data yet')}</div>;
 
   if (n > 0) {
     const ys = points.map((p) => p.y);

@@ -1,6 +1,13 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db';
 import { Icon } from './Icon';
+import { t } from '../i18n';
+
+/** Plans the app names itself ("Plan 3") show in the chosen language; names you typed are left alone. */
+export const planName = (name: string) => {
+  const m = /^Plan ([0-9]+)$/.exec(name);
+  return m ? t('Plan {n}', { n: m[1] }) : name === 'Workout' ? t('Workout') : name;
+};
 
 /** Tap a plan to add this exercise to it (appended at the end) or take it out. */
 export function PlanToggles({ exId }: { exId: number }) {
@@ -14,7 +21,7 @@ export function PlanToggles({ exId }: { exId: number }) {
   };
 
   const newPlan = async () => {
-    const name = prompt('Name the new plan', `Plan ${plans.length + 1}`)?.trim();
+    const name = prompt(t('Name the new plan'), t('Plan {n}', { n: plans.length + 1 }))?.trim();
     if (name) await db.plans.add({ name, exerciseIds: [exId], createdAt: Date.now() });
   };
 
@@ -24,12 +31,12 @@ export function PlanToggles({ exId }: { exId: number }) {
         const on = p.exerciseIds.includes(exId);
         return (
           <button key={p.id} className={`chip ${on ? 'on' : ''}`} onClick={() => toggle(p.id!)} aria-pressed={on}>
-            {on && <Icon name="check" size={13} />} {p.name}
+            {on && <Icon name="check" size={13} />} {planName(p.name)}
           </button>
         );
       })}
       <button className="chip dashed" onClick={newPlan}>
-        <Icon name="plus" size={13} /> New plan
+        <Icon name="plus" size={13} /> {t('New plan')}
       </button>
     </div>
   );

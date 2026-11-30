@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { showPR, usePRFlash } from '../store';
 import { Icon } from './Icon';
+import { t } from '../i18n';
 
 const SPARKS = Array.from({ length: 30 }, (_, i) => ({
   left: (i * 37) % 100,
@@ -19,8 +20,8 @@ export function PRFlash() {
     } catch {
       /* iOS has no vibrate */
     }
-    const t = setTimeout(() => showPR(null), 2800);
-    return () => clearTimeout(t);
+    const id = setTimeout(() => showPR(null), 2800);
+    return () => clearTimeout(id);
   }, [pr]);
 
   if (!pr) return null;
@@ -35,13 +36,13 @@ export function PRFlash() {
         <div className="pr-icon">
           <Icon name="trophy" size={56} />
         </div>
-        <div className="pr-title">NEW PR</div>
-        <div className="pr-ex">{pr.exercise}</div>
+        <div className="pr-title">{t('NEW PR')}</div>
+        <div className="pr-ex">{t(pr.exercise)}</div>
         <div className="pr-detail">{pr.detail}</div>
         {pr.kinds.length > 0 && (
           <div className="pr-kinds">
             {pr.kinds.map((k) => (
-              <span key={k}>{k}</span>
+              <span key={k}>{t(k)}</span>
             ))}
           </div>
         )}

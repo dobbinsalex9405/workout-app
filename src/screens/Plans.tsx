@@ -8,7 +8,8 @@ import { fmtAgo, fmtLoadU, fmtW, isStrengthSet } from '../calc';
 import type { Plan, SetEntry, Unit } from '../types';
 import { ExercisePicker } from '../components/ExercisePicker';
 import { ExerciseSheet } from '../components/ExerciseSheet';
-import { PlanToggles } from '../components/PlanToggles';
+import { PlanToggles, planName } from '../components/PlanToggles';
+import { t , tGroup } from '../i18n';
 import { Sheet } from '../components/Sheet';
 import { Icon } from '../components/Icon';
 import { logExerciseNow, startWorkout } from './Workout';
@@ -22,9 +23,9 @@ export function PlansScreen() {
   if (view === 'plans' && openId != null) return <PlanEditor id={openId} onBack={() => setOpenId(null)} />;
 
   const tabs: [View, string][] = [
-    ['plans', 'Plans'],
-    ['mine', 'My exercises'],
-    ['library', 'Library'],
+    ['plans', t('Plans')],
+    ['mine', t('My exercises')],
+    ['library', t('Library')],
   ];
   return (
     <div className="screen">
@@ -78,7 +79,7 @@ function MyExercises() {
     <>
       {mine.length === 0 && (
         <div className="empty card">
-          Star the exercises you actually do. From here you can log one straight away or add it to plans. Custom exercises you create land here too.
+          {t('Star the exercises you actually do. From here you can log one straight away or add it to plans. Custom exercises you create land here too.')}
         </div>
       )}
       {mine.length > 0 && (
@@ -90,35 +91,35 @@ function MyExercises() {
             return (
               <div key={e.id} className="mine-row">
                 <button className="grow mine-main" onClick={() => setEditing(e.id!)}>
-                  <span className="ellipsis">{e.name}</span>
+                  <span className="ellipsis">{t(e.name)}</span>
                   <small className="muted ellipsis">
-                    {l ? `${fmtLoadU(l.top, unit)} × ${l.top.reps} · ${fmtAgo(l.ts)}` : e.primary.map((m) => MUSCLES[m].name).join(' · ')}
+                    {l ? `${fmtLoadU(l.top, unit)} × ${l.top.reps} · ${fmtAgo(l.ts)}` : e.primary.map((m) => t(MUSCLES[m].name)).join(' · ')}
                   </small>
                 </button>
-                <button className="icon-btn sm plan-btn" aria-label={`Add ${e.name} to a plan`} onClick={() => setPlanFor(e.id!)}>
+                <button className="icon-btn sm plan-btn" aria-label={t('Add {name} to a plan', { name: t(e.name) })} onClick={() => setPlanFor(e.id!)}>
                   <Icon name="plans" size={17} />
                   {inPlans > 0 && <i className="dot-count">{inPlans}</i>}
                 </button>
                 <button className={`btn primary log-now ${inWorkout ? 'in' : ''}`} onClick={() => log(e.id!)}>
-                  {inWorkout ? 'Open' : 'Log'}
+                  {inWorkout ? t('Open') : t('Log')}
                 </button>
               </div>
             );
           })}
         </section>
       )}
-      {active && mine.length > 0 && <p className="fine center">A workout is running. Log adds the exercise to it.</p>}
+      {active && mine.length > 0 && <p className="fine center">{t('A workout is running. Log adds the exercise to it.')}</p>}
 
       <button className="btn secondary big" onClick={() => setAdding(true)}>
-        <Icon name="star" size={18} /> Add from library
+        <Icon name="star" size={18} /> {t('Add from library')}
       </button>
       <button className="btn ghost center-btn" onClick={() => setCreating(true)}>
-        <Icon name="plus" size={18} /> Create a custom exercise
+        <Icon name="plus" size={18} /> {t('Create a custom exercise')}
       </button>
 
       {adding && (
         <ExercisePicker
-          title="Add to My exercises"
+          title={t('Add to My exercises')}
           exclude={ids}
           onClose={() => setAdding(false)}
           onPick={async (id) => {
@@ -129,8 +130,8 @@ function MyExercises() {
       {creating && <ExerciseSheet onClose={() => setCreating(false)} />}
       {editing != null && <ExerciseSheet id={editing} onClose={() => setEditing(null)} />}
       {planFor != null && (
-        <Sheet title={mine.find((e) => e.id === planFor)?.name ?? 'Add to plan'} onClose={() => setPlanFor(null)}>
-          <p className="fine">Tap a plan to add or remove this exercise. It stays one exercise with one history, whatever plans it's in.</p>
+        <Sheet title={t(mine.find((e) => e.id === planFor)?.name ?? 'Add to plan')} onClose={() => setPlanFor(null)}>
+          <p className="fine">{t("Tap a plan to add or remove this exercise. It stays one exercise with one history, whatever plans it's in.")}</p>
           <PlanToggles exId={planFor} />
         </Sheet>
       )}
@@ -151,7 +152,7 @@ function PlanList({ onOpen }: { onOpen: (id: number) => void }) {
     <>
       {plans.length === 0 && (
         <div className="empty card">
-          Plans are saved workouts like Push, Pull, Legs. An exercise can live in as many plans as you like and stays one exercise with one history.
+          {t('Plans are saved workouts like Push, Pull, Legs. An exercise can live in as many plans as you like and stays one exercise with one history.')}
         </div>
       )}
       {plans.map((p) => {
@@ -159,21 +160,21 @@ function PlanList({ onOpen }: { onOpen: (id: number) => void }) {
         return (
           <button key={p.id} className="card plan-card" onClick={() => onOpen(p.id!)}>
             <div className="row-between">
-              <b className="ellipsis">{p.name}</b>
+              <b className="ellipsis">{planName(p.name)}</b>
               <span className="muted sm nowrap">
-                {p.exerciseIds.length} exercise{p.exerciseIds.length === 1 ? '' : 's'} <Icon name="chevron" size={14} />
+                {p.exerciseIds.length === 1 ? t('1 exercise') : t('{n} exercises', { n: p.exerciseIds.length })} <Icon name="chevron" size={14} />
               </span>
             </div>
             <div className="mini-chips">
               {muscles.map((m) => (
-                <span key={m}>{MUSCLES[m].name}</span>
+                <span key={m}>{t(MUSCLES[m].name)}</span>
               ))}
             </div>
           </button>
         );
       })}
       <button className="btn secondary big" onClick={create}>
-        <Icon name="plus" size={20} /> New plan
+        <Icon name="plus" size={20} /> {t('New plan')}
       </button>
     </>
   );
@@ -201,13 +202,13 @@ function PlanEditor({ id, onBack }: { id: number; onBack: () => void }) {
     [ids[i], ids[j]] = [ids[j], ids[i]];
     save({ exerciseIds: ids });
   };
-  const alsoIn = (exId: number) => allPlans.filter((p) => p.id !== id && p.exerciseIds.includes(exId)).map((p) => p.name);
+  const alsoIn = (exId: number) => allPlans.filter((p) => p.id !== id && p.exerciseIds.includes(exId)).map((p) => planName(p.name));
 
   const start = async () => {
     if (await startWorkout({ plan })) setTab('workout');
   };
   const remove = async () => {
-    if (!confirm(`Delete the "${plan.name}" plan? Exercises and history are kept.`)) return;
+    if (!confirm(t('Delete the "{name}" plan? Exercises and history are kept.', { name: planName(plan.name) }))) return;
     await db.plans.delete(id); // the effect above navigates back
   };
 
@@ -215,13 +216,13 @@ function PlanEditor({ id, onBack }: { id: number; onBack: () => void }) {
     <div className="screen">
       <div className="sub-head">
         <button className="btn ghost" onClick={onBack}>
-          <Icon name="back" size={18} /> Plans
+          <Icon name="back" size={18} /> {t('Plans')}
         </button>
       </div>
-      <input className="title-input" value={plan.name} aria-label="Plan name" onChange={(e) => save({ name: e.target.value })} />
+      <input className="title-input" value={plan.name} aria-label={t('Plan name')} onChange={(e) => save({ name: e.target.value })} />
 
       <section className="card list">
-        {plan.exerciseIds.length === 0 && <div className="empty">No exercises yet.</div>}
+        {plan.exerciseIds.length === 0 && <div className="empty">{t('No exercises yet.')}</div>}
         {plan.exerciseIds.map((exId, i) => {
           const ex = exs?.get(exId);
           const others = alsoIn(exId);
@@ -229,16 +230,16 @@ function PlanEditor({ id, onBack }: { id: number; onBack: () => void }) {
             <div key={exId} className="plan-row">
               <span className="idx">{i + 1}</span>
               <div className="grow">
-                <span className="ellipsis">{ex?.name ?? 'Deleted exercise'}</span>
-                <small className="muted ellipsis">{others.length ? `Also in ${others.join(', ')}` : ex?.primary.map((m) => MUSCLES[m].name).join(' · ')}</small>
+                <span className="ellipsis">{ex ? t(ex.name) : t('Deleted exercise')}</span>
+                <small className="muted ellipsis">{others.length ? t('Also in {plans}', { plans: others.join(', ') }) : ex?.primary.map((m) => t(MUSCLES[m].name)).join(' · ')}</small>
               </div>
-              <button className="icon-btn sm" aria-label="Move up" disabled={i === 0} onClick={() => move(i, -1)}>
+              <button className="icon-btn sm" aria-label={t('Move up')} disabled={i === 0} onClick={() => move(i, -1)}>
                 <Icon name="up" size={16} />
               </button>
-              <button className="icon-btn sm" aria-label="Move down" disabled={i === plan.exerciseIds.length - 1} onClick={() => move(i, 1)}>
+              <button className="icon-btn sm" aria-label={t('Move down')} disabled={i === plan.exerciseIds.length - 1} onClick={() => move(i, 1)}>
                 <Icon name="down" size={16} />
               </button>
-              <button className="icon-btn sm" aria-label="Remove from plan" onClick={() => save({ exerciseIds: plan.exerciseIds.filter((x) => x !== exId) })}>
+              <button className="icon-btn sm" aria-label={t('Remove from plan')} onClick={() => save({ exerciseIds: plan.exerciseIds.filter((x) => x !== exId) })}>
                 <Icon name="close" size={16} />
               </button>
             </div>
@@ -247,18 +248,18 @@ function PlanEditor({ id, onBack }: { id: number; onBack: () => void }) {
       </section>
 
       <button className="btn secondary big" onClick={() => setPicking(true)}>
-        <Icon name="plus" size={20} /> Add exercise
+        <Icon name="plus" size={20} /> {t('Add exercise')}
       </button>
       <button className="btn primary big" disabled={plan.exerciseIds.length === 0} onClick={start}>
-        <Icon name="play" size={18} /> Start this plan
+        <Icon name="play" size={18} /> {t('Start this plan')}
       </button>
       <button className="btn link danger" onClick={remove}>
-        Delete plan
+        {t('Delete plan')}
       </button>
 
       {picking && (
         <ExercisePicker
-          title={`Add to ${plan.name}`}
+          title={t('Add to {name}', { name: planName(plan.name) })}
           exclude={plan.exerciseIds}
           onClose={() => setPicking(false)}
           onPick={(exId) => {
@@ -278,18 +279,18 @@ function Library() {
   const [creating, setCreating] = useState(false);
   const exs = useLiveQuery(() => db.exercises.orderBy('name').toArray(), []) ?? [];
   const plans = useLiveQuery(() => db.plans.toArray(), []) ?? [];
-  const list = exs.filter((e) => (!group || e.group === group) && e.name.toLowerCase().includes(q.trim().toLowerCase()));
+  const list = exs.filter((e) => (!group || e.group === group) && (e.name.toLowerCase().includes(q.trim().toLowerCase()) || t(e.name).toLowerCase().includes(q.trim().toLowerCase())));
 
   return (
     <>
       <div className="search-box">
         <Icon name="search" size={18} />
-        <input placeholder="Search exercises…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input placeholder={t('Search exercises…')} value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
       <div className="chips">
         {GROUPS.map((g) => (
           <button key={g} className={`chip ${group === g ? 'on' : ''}`} onClick={() => setGroup(group === g ? null : g)}>
-            {g}
+            {tGroup(g)}
           </button>
         ))}
       </div>
@@ -298,22 +299,22 @@ function Library() {
           const inPlans = plans.filter((p) => p.exerciseIds.includes(e.id!)).length;
           return (
             <div key={e.id} className="lib-row">
-              <button className={`star-btn ${e.mine ? 'on' : ''}`} aria-label={e.mine ? `Remove ${e.name} from My exercises` : `Add ${e.name} to My exercises`} aria-pressed={!!e.mine} onClick={() => db.exercises.update(e.id!, { mine: !e.mine })}>
+              <button className={`star-btn ${e.mine ? 'on' : ''}`} aria-label={e.mine ? t('Remove {name} from My exercises', { name: t(e.name) }) : t('Add {name} to My exercises', { name: t(e.name) })} aria-pressed={!!e.mine} onClick={() => db.exercises.update(e.id!, { mine: !e.mine })}>
                 <Icon name="star" size={19} filled={!!e.mine} />
               </button>
               <button className="grow lib-main" onClick={() => setEditing(e.id!)}>
-                <span className="ellipsis">{e.name}</span>
+                <span className="ellipsis">{t(e.name)}</span>
                 <small className="muted ellipsis">
-                  {e.primary.map((m) => MUSCLES[m].name).join(' · ')}
-                  {e.secondary.length ? <span className="dim"> + {e.secondary.map((m) => MUSCLES[m].name).join(', ')}</span> : null}
+                  {e.primary.map((m) => t(MUSCLES[m].name)).join(' · ')}
+                  {e.secondary.length ? <span className="dim"> + {e.secondary.map((m) => t(MUSCLES[m].name)).join(', ')}</span> : null}
                 </small>
               </button>
-              {inPlans > 0 && <span className="count-pill">{inPlans} plan{inPlans === 1 ? '' : 's'}</span>}
+              {inPlans > 0 && <span className="count-pill">{inPlans === 1 ? t('1 plan') : t('{n} plans', { n: inPlans })}</span>}
               <Icon name="chevron" size={16} className="dim" />
             </div>
           );
         })}
-        {list.length === 0 && <div className="empty">No matches.</div>}
+        {list.length === 0 && <div className="empty">{t('No matches.')}</div>}
       </section>
       <button className="btn secondary big" onClick={() => setCreating(true)}>
         <Icon name="plus" size={20} /> Create a custom exercise

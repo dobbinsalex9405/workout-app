@@ -7,6 +7,7 @@ import type { Unit } from '../types';
 import { Icon } from '../components/Icon';
 import { BUILD, PLATFORM, canUpdate, checkForUpdate, openUpdate } from '../update';
 import { sendFeedback, type FeedbackCategory } from '../feedback';
+import { LANGS, lang, setLang, t } from '../i18n';
 
 export function SettingsScreen({ onClose }: { onClose: () => void }) {
   const [unit, setUnit] = useLocal<Unit>('unit', 'lb');
@@ -29,7 +30,7 @@ export function SettingsScreen({ onClose }: { onClose: () => void }) {
     try {
       if (navigator.canShare?.({ files: [f] })) {
         await navigator.share({ files: [f], title: name });
-        setMsg('Backup shared.');
+        setMsg(t('Backup shared.'));
         return;
       }
     } catch (e) {
@@ -40,22 +41,22 @@ export function SettingsScreen({ onClose }: { onClose: () => void }) {
     a.download = name;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    setMsg('Backup downloaded.');
+    setMsg(t('Backup downloaded.'));
   };
 
   const restore = async (f?: File) => {
     if (!f) return;
-    if (!confirm('This replaces ALL current data with the backup. Continue?')) return;
+    if (!confirm(t('This replaces ALL current data with the backup. Continue?'))) return;
     try {
       await importJSON(await f.text());
-      setMsg('Backup restored.');
+      setMsg(t('Backup restored.'));
     } catch (e) {
-      setMsg(`Restore failed: ${(e as Error).message}`);
+      setMsg(t('Restore failed: {err}', { err: (e as Error).message }));
     }
   };
 
   const wipe = async () => {
-    if (!confirm('Delete ALL workouts, plans and custom exercises? This cannot be undone.')) return;
+    if (!confirm(t('Delete ALL workouts, plans and custom exercises? This cannot be undone.'))) return;
     await Promise.all([db.sets.clear(), db.workouts.clear(), db.exercises.clear(), db.plans.clear()]);
     await initDB();
     localStorage.clear();
@@ -66,15 +67,26 @@ export function SettingsScreen({ onClose }: { onClose: () => void }) {
     <div className="overlay">
       <header className="topbar">
         <button className="btn ghost" onClick={onClose}>
-          <Icon name="back" size={18} /> Back
+          <Icon name="back" size={18} /> {t('Back')}
         </button>
-        <h1>Settings</h1>
+        <h1>{t('Settings')}</h1>
         <span className="topbar-spacer" />
       </header>
       <div className="overlay-scroll">
         <div className="screen">
           <section className="card">
-            <span className="label">Units</span>
+            <span className="label">{t('Language')}</span>
+            <div className="seg">
+              {LANGS.map((l) => (
+                <button key={l.id} className={lang === l.id ? 'on' : ''} onClick={() => lang !== l.id && setLang(l.id)}>
+                  {l.name}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section className="card">
+            <span className="label">{t('Units')}</span>
             <div className="seg">
               {(['lb', 'kg'] as Unit[]).map((u) => (
                 <button key={u} className={unit === u ? 'on' : ''} onClick={() => setUnit(u)}>
@@ -82,69 +94,69 @@ export function SettingsScreen({ onClose }: { onClose: () => void }) {
                 </button>
               ))}
             </div>
-            <small className="muted">Stored in kg, so switching never loses precision.</small>
+            <small className="muted">{t('Stored in kg, so switching never loses precision.')}</small>
           </section>
 
           <section className="card">
-            <span className="label">Appearance</span>
+            <span className="label">{t('Appearance')}</span>
             <div className="seg">
               {(['dark', 'light', 'system'] as Mode[]).map((m) => (
                 <button key={m} className={mode === m ? 'on' : ''} onClick={() => setMode(m)}>
-                  {m === 'dark' ? 'Dark' : m === 'light' ? 'Light' : 'System'}
+                  {m === 'dark' ? t('Dark') : m === 'light' ? t('Light') : t('System')}
                 </button>
               ))}
             </div>
-            <div className="swatches" role="radiogroup" aria-label="Accent color">
+            <div className="swatches" role="radiogroup" aria-label={t('Accent color')}>
               {ACCENTS.map((a) => (
-                <button key={a.id} role="radio" aria-checked={accent === a.id} aria-label={a.name} title={a.name} className={`swatch ${accent === a.id ? 'on' : ''}`} style={{ ['--sw' as string]: a.color }} onClick={() => setAccent(a.id)} />
+                <button key={a.id} role="radio" aria-checked={accent === a.id} aria-label={t(a.name)} title={t(a.name)} className={`swatch ${accent === a.id ? 'on' : ''}`} style={{ ['--sw' as string]: a.color }} onClick={() => setAccent(a.id)} />
               ))}
             </div>
-            <small className="muted">{ACCENTS.find((a) => a.id === accent)?.name} accent. The body map's heat colors, PR gold and warnings stay the same so they always mean the same thing.</small>
+            <small className="muted">{t('{name} accent. The body map\'s heat colors, PR gold and warnings stay the same so they always mean the same thing.', { name: t(ACCENTS.find((a) => a.id === accent)?.name ?? '') })}</small>
           </section>
 
           <section className="card">
             <div className="row-between">
-              <span className="label">Warm-up set</span>
+              <span className="label">{t('Warm-up set')}</span>
               <b className="mono">{Math.round(warmPct * 100)}% × 5</b>
             </div>
-            <input type="range" min={0.5} max={0.8} step={0.05} value={warmPct} onChange={(e) => setWarmPct(Number(e.target.value))} aria-label="Warm-up percentage" />
-            <small className="muted">One lighter set before your first working set, rounded to loadable plates. 60–80% is the evidence-backed range; one very light set did worst in testing.</small>
+            <input type="range" min={0.5} max={0.8} step={0.05} value={warmPct} onChange={(e) => setWarmPct(Number(e.target.value))} aria-label={t('Warm-up percentage')} />
+            <small className="muted">{t('One lighter set before your first working set, rounded to loadable plates. 60–80% is the evidence-backed range; one very light set did worst in testing.')}</small>
           </section>
 
           <section className="card">
-            <span className="label">Help</span>
+            <span className="label">{t('Help')}</span>
             <button className="btn secondary big" onClick={() => setLocal('ui.guide', 'guide')}>
-              <Icon name="book" size={18} /> Guide: how MyoForge works
+              <Icon name="book" size={18} /> {t('Guide: how MyoForge works')}
             </button>
             <button className="btn secondary big" onClick={() => setLocal('ui.guide', 'whatsnew')}>
-              <Icon name="star" size={18} /> What's new
+              <Icon name="star" size={18} /> {t("What's new")}
             </button>
           </section>
 
           <section className="card">
-            <span className="label">Launch animation</span>
+            <span className="label">{t('Launch animation')}</span>
             <div className="seg">
               <button className={intro ? 'on' : ''} onClick={() => setIntro(true)}>
-                On
+                {t('On')}
               </button>
               <button className={!intro ? 'on' : ''} onClick={() => setIntro(false)}>
-                Off
+                {t('Off')}
               </button>
             </div>
-            <small className="muted">The hammer-and-anvil intro when the app opens. Tap it to skip anytime.</small>
+            <small className="muted">{t('The hammer-and-anvil intro when the app opens. Tap it to skip anytime.')}</small>
           </section>
 
           <section className="card">
-            <span className="label">Your data</span>
-            <p className="muted sm">Everything lives on this device only. Back up regularly, since it's your only copy.</p>
+            <span className="label">{t('Your data')}</span>
+            <p className="muted sm">{t("Everything lives on this device only. Back up regularly, since it's your only copy.")}</p>
             <button className="btn secondary big" onClick={backup}>
-              Export backup
+              {t('Export backup')}
             </button>
             <button className="btn secondary big" onClick={() => file.current?.click()}>
-              Restore from backup
+              {t('Restore from backup')}
             </button>
             <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => restore(e.target.files?.[0])} />
-            <small className="muted">Protected from storage cleanup: {persisted == null ? 'unknown' : persisted ? 'yes' : 'not guaranteed'}</small>
+            <small className="muted">{t('Protected from storage cleanup: {v}', { v: persisted == null ? t('unknown') : persisted ? t('yes') : t('not guaranteed') })}</small>
             {msg && <div className="msg">{msg}</div>}
           </section>
 
@@ -154,15 +166,15 @@ export function SettingsScreen({ onClose }: { onClose: () => void }) {
 
           <section className="card">
             <span className="label">
-              <Icon name="book" size={14} /> The science
+              <Icon name="book" size={14} /> {t('The science')}
             </span>
-            <p className="muted sm">What the body map, stall flags and suggestions are built on. Rules live in src/science.ts.</p>
+            <p className="muted sm">{t('What the body map, stall flags and suggestions are built on. Rules live in src/science.ts.')}</p>
             <div className="refs">
               {REFERENCES.map((r, i) => (
                 <a key={i} className="ref" href={r.url} target="_blank" rel="noreferrer">
                   <div className="row-between">
                     <span className="ref-topic">{r.topic}</span>
-                    <span className={`conf c-${r.confidence.toLowerCase()}`}>{r.confidence}</span>
+                    <span className={`conf c-${r.confidence.toLowerCase()}`}>{t(r.confidence)}</span>
                   </div>
                   <p>{r.claim}</p>
                   <small>{r.cite}</small>
@@ -172,9 +184,9 @@ export function SettingsScreen({ onClose }: { onClose: () => void }) {
           </section>
 
           <section className="card">
-            <span className="label">Danger zone</span>
+            <span className="label">{t('Danger zone')}</span>
             <button className="btn link danger" onClick={wipe}>
-              Erase everything
+              {t('Erase everything')}
             </button>
           </section>
         </div>
@@ -187,35 +199,35 @@ function AppVersion() {
   const [status, setStatus] = useState('');
   const [newer, setNewer] = useState(0);
   const check = async () => {
-    setStatus('Checking…');
+    setStatus(t('Checking…'));
     const r = await checkForUpdate(true);
-    if (r === 'error') setStatus("Couldn't reach GitHub. Check your connection.");
+    if (r === 'error') setStatus(t("Couldn't reach GitHub. Check your connection."));
     else if (r) {
       setNewer(r.build);
-      setStatus(`Build ${r.build} is available${r.notes ? `: ${r.notes}` : '.'}`);
-    } else setStatus("You're on the latest build.");
+      setStatus(r.notes ? t('Build {n} is available: {notes}', { n: r.build, notes: r.notes }) : t('Build {n} is available.', { n: r.build }));
+    } else setStatus(t("You're on the latest build."));
   };
   return (
     <section className="card">
       <div className="row-between">
-        <span className="label">App version</span>
-        <b className="mono">{BUILD ? `build ${BUILD}` : 'web'}</b>
+        <span className="label">{t('App version')}</span>
+        <b className="mono">{BUILD ? t('build {n}', { n: BUILD }) : t('web')}</b>
       </div>
       {canUpdate() ? (
         <>
-          <small className="muted">Checks for new builds automatically every few hours. Updating keeps your data.</small>
+          <small className="muted">{t('Checks for new builds automatically every few hours. Updating keeps your data.')}</small>
           <button className="btn secondary big" onClick={check}>
-            Check for updates
+            {t('Check for updates')}
           </button>
           {newer > 0 && (
             <button className="btn primary big" onClick={openUpdate}>
-              {PLATFORM === 'ios' ? 'Open AltStore' : 'Download update'}
+              {PLATFORM === 'ios' ? t('Open AltStore') : t('Download update')}
             </button>
           )}
           {status && <div className="msg">{status}</div>}
         </>
       ) : (
-        <small className="muted">The web version updates itself when you reload.</small>
+        <small className="muted">{t('The web version updates itself when you reload.')}</small>
       )}
     </section>
   );
@@ -235,19 +247,19 @@ function Feedback() {
     const delivered = await sendFeedback(cat, text, contact);
     setBusy(false);
     setText('');
-    setStatus(delivered ? 'Thanks! Feedback sent.' : "Saved. It'll send automatically next time the app can reach the server.");
+    setStatus(delivered ? t('Thanks! Feedback sent.') : t("Saved. It'll send automatically next time the app can reach the server."));
   };
 
   return (
     <section className="card">
-      <span className="label">Feedback</span>
-      <p className="muted sm">Found a bug or have an idea? It goes straight to the developer. Only what you type here is sent (plus the app version), never your workouts.</p>
+      <span className="label">{t('Feedback')}</span>
+      <p className="muted sm">{t('Found a bug or have an idea? It goes straight to the developer. Only what you type here is sent (plus the app version), never your workouts.')}</p>
       <div className="seg">
         {(
           [
-            ['bug', 'Bug'],
-            ['idea', 'Idea'],
-            ['other', 'Other'],
+            ['bug', t('Bug')],
+            ['idea', t('Idea')],
+            ['other', t('Other')],
           ] as [FeedbackCategory, string][]
         ).map(([k, l]) => (
           <button key={k} className={cat === k ? 'on' : ''} onClick={() => setCat(k)}>
@@ -260,20 +272,20 @@ function Feedback() {
         rows={5}
         maxLength={4000}
         value={text}
-        placeholder={cat === 'bug' ? 'What happened, and what did you expect?' : cat === 'idea' ? 'What would make the app better for you?' : 'Anything on your mind'}
+        placeholder={cat === 'bug' ? t('What happened, and what did you expect?') : cat === 'idea' ? t('What would make the app better for you?') : t('Anything on your mind')}
         onChange={(e) => {
           setText(e.target.value);
           setStatus('');
         }}
       />
-      <input value={contact} maxLength={200} placeholder="Name or how to reach you (optional)" onChange={(e) => setContact(e.target.value)} />
+      <input value={contact} maxLength={200} placeholder={t('Name or how to reach you (optional)')} onChange={(e) => setContact(e.target.value)} />
       <button className="btn primary big" disabled={!text.trim() || busy} onClick={send}>
-        {busy ? 'Sending…' : 'Send feedback'}
+        {busy ? t('Sending…') : t('Send feedback')}
       </button>
       {status && <div className="msg">{status}</div>}
       {outbox.length > 0 && !busy && (
         <small className="muted">
-          {outbox.length} message{outbox.length === 1 ? '' : 's'} waiting to send.
+          {outbox.length === 1 ? t('{n} message waiting to send.', { n: outbox.length }) : t('{n} messages waiting to send.', { n: outbox.length })}
         </small>
       )}
     </section>

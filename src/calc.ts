@@ -1,3 +1,4 @@
+import { locale, t } from './i18n';
 import type { Exercise, Muscle, SetEntry, Session, Unit } from './types';
 import { db } from './db';
 import {
@@ -49,12 +50,12 @@ export const addedOf = (s: Pick<SetEntry, 'weight' | 'bw'>) => s.weight - (s.bw 
 export function fmtLoad(s: Pick<SetEntry, 'weight' | 'bw'>, unit: Unit) {
   if (s.bw == null) return fmtW(s.weight, unit);
   const a = Math.round(toDisplay(addedOf(s), unit) * 10) / 10;
-  return a === 0 ? 'BW' : `BW ${a > 0 ? '+' : '−'}${Math.abs(a)}`;
+  return a === 0 ? t('BW') : `${t('BW')} ${a > 0 ? '+' : '−'}${Math.abs(a)}`;
 }
 /** fmtLoad with the unit: "135 lb", "BW +25 lb", or just "BW". */
 export const fmtLoadU = (s: Pick<SetEntry, 'weight' | 'bw'>, unit: Unit) => {
-  const t = fmtLoad(s, unit);
-  return t === 'BW' ? t : `${t} ${unit}`;
+  const l = fmtLoad(s, unit);
+  return l === t('BW') ? l : `${l} ${unit}`;
 };
 
 /* ---------- PRs ---------- */
@@ -192,27 +193,36 @@ export function stallAdvice(sessions: Session[], ex: Exercise | undefined, unit:
   const nextHi = Math.max(nextLo, roundLoad(top * (1 + hi), unit));
   const out: Advice[] = [];
   out.push({
-    title: 'Double progression',
-    body: `Stay at ${cur} ${unit} and add reps each session. Once you can beat your target reps by 1–2 on every working set, add ${Math.round(lo * 100)}–${Math.round(hi * 100)}% (about ${
-      nextLo === nextHi ? nextLo : `${nextLo}–${nextHi}`
-    } ${unit}).`,
+    title: t('Double progression'),
+    body: t('Stay at {cur} {unit} and add reps each session. Once you can beat your target reps by 1–2 on every working set, add {lo}–{hi}% (about {next} {unit}).', {
+      cur,
+      unit,
+      lo: Math.round(lo * 100),
+      hi: Math.round(hi * 100),
+      next: nextLo === nextHi ? nextLo : `${nextLo}–${nextHi}`,
+    }),
   });
   if (weeklySets != null && ex?.primary[0]) {
     const name = MUSCLES[ex.primary[0]].name;
     const note =
       weeklySets < VOLUME_TARGET.min
-        ? `That's under the ~${VOLUME_TARGET.min} sets/week where growth is best supported. Try adding 2–4 sets for this muscle across the week.`
+        ? t("That's under the ~{min} sets/week where growth is best supported. Try adding 2–4 sets for this muscle across the week.", { min: VOLUME_TARGET.min })
         : weeklySets > VOLUME_TARGET.max
-          ? `That's above ${VOLUME_TARGET.max}/week, where extra sets rarely add much. Fatigue may be masking strength, so a deload is a good bet.`
-          : `That's in the ${VOLUME_TARGET.min}–${VOLUME_TARGET.max} range, so volume probably isn't the problem.`;
-    out.push({ title: 'Check weekly volume', body: `${name} is getting ~${weeklySets.toFixed(1)} sets/week (last 4 weeks, synergist sets count half). ${note}` });
+          ? t("That's above {max}/week, where extra sets rarely add much. Fatigue may be masking strength, so a deload is a good bet.", { max: VOLUME_TARGET.max })
+          : t("That's in the {min}–{max} range, so volume probably isn't the problem.", { min: VOLUME_TARGET.min, max: VOLUME_TARGET.max });
+    out.push({ title: t('Check weekly volume'), body: `${t('{name} is getting ~{n} sets/week (last 4 weeks, synergist sets count half).', { name: t(name), n: weeklySets.toFixed(1) })} ${note}` });
   }
   out.push({
-    title: 'Deload week',
-    body: `For about ${DELOAD.days} days use ~${roundLoad(top * DELOAD.loadFactor, unit)} ${unit}, about half your usual sets, and stop ${DELOAD.rir} reps short of failure. Keep training on your usual days, then build back up.`,
+    title: t('Deload week'),
+    body: t('For about {days} days use ~{load} {unit}, about half your usual sets, and stop {rir} reps short of failure. Keep training on your usual days, then build back up.', {
+      days: DELOAD.days,
+      load: roundLoad(top * DELOAD.loadFactor, unit),
+      unit,
+      rir: DELOAD.rir,
+    }),
   });
   if (last.topReps > 10) {
-    out.push({ title: 'Heavier, lower reps', body: 'Your top sets are over 10 reps, where estimated 1RM gets less accurate. Some "stalls" are just noise there. A block in the 4–8 rep range gives a clearer read.' });
+    out.push({ title: t('Heavier, lower reps'), body: t('Your top sets are over 10 reps, where estimated 1RM gets less accurate. Some "stalls" are just noise there. A block in the 4–8 rep range gives a clearer read.') });
   }
   return out;
 }
@@ -320,20 +330,20 @@ export function startOfWeek(ts: number) {
   return d.getTime();
 }
 
-export const fmtDate = (ts: number) => new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-export const fmtDateLong = (ts: number) => new Date(ts).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+export const fmtDate = (ts: number) => new Date(ts).toLocaleDateString(locale, { month: 'short', day: 'numeric' });
+export const fmtDateLong = (ts: number) => new Date(ts).toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
 
 export function fmtAgo(ts?: number, now = Date.now()) {
-  if (!ts) return 'never';
+  if (!ts) return t('never');
   const h = (now - ts) / HOUR;
-  if (h < 1) return 'just now';
-  if (h < 24) return `${Math.round(h)}h ago`;
+  if (h < 1) return t('just now');
+  if (h < 24) return t('{n}h ago', { n: Math.round(h) });
   const d = Math.round(h / 24);
-  return d === 1 ? 'yesterday' : `${d}d ago`;
+  return d === 1 ? t('yesterday') : t('{n}d ago', { n: d });
 }
 
 export function fmtHours(h: number) {
-  if (h <= 0) return 'Ready';
+  if (h <= 0) return t('Ready');
   if (h < 1) return '<1h';
   if (h < 24) return `${Math.round(h)}h`;
   const d = h / 24;

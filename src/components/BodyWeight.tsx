@@ -5,6 +5,7 @@ import { DAY, fmtDate, fmtW, fromDisplay, toDisplay } from '../calc';
 import type { Unit } from '../types';
 import { Chart } from './Chart';
 import { Icon } from './Icon';
+import { t } from '../i18n';
 
 /** Weigh-in input + Save. Shared by the prompt in a workout and the Progress card. */
 function WeighIn({ unit, placeholder, label = 'Save' }: { unit: Unit; placeholder?: string; label?: string }) {
@@ -19,11 +20,11 @@ function WeighIn({ unit, placeholder, label = 'Save' }: { unit: Unit; placeholde
   return (
     <div className="bw-in">
       <label className="field">
-        <input inputMode="decimal" enterKeyHint="done" placeholder={placeholder ?? '0'} value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && save()} aria-label="Body weight" />
+        <input inputMode="decimal" enterKeyHint="done" placeholder={placeholder ?? '0'} value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && save()} aria-label={t('Body weight')} />
         <small>{unit}</small>
       </label>
       <button className="btn primary" disabled={!ok} onClick={save}>
-        {label}
+        {t(label)}
       </button>
     </div>
   );
@@ -34,7 +35,7 @@ export function BodyWeightPrompt({ unit }: { unit: Unit }) {
   return (
     <div className="bw-prompt">
       <small>
-        <b>What do you weigh?</b> Body-weight sets count your body weight plus anything you add. Update it anytime in Progress.
+        <b>{t('What do you weigh?')}</b> {t('Body-weight sets count your body weight plus anything you add. Update it anytime in Progress.')}
       </small>
       <WeighIn unit={unit} />
     </div>
@@ -54,24 +55,24 @@ export function BodyWeightCard({ unit }: { unit: Unit }) {
     <section className="card bw-card">
       <div className="bw-head">
         <div className="grow">
-          <small className="muted">Body weight</small>
+          <small className="muted">{t('Body weight')}</small>
           <b>
             {last ? fmtW(last.kg, unit) : '—'} <i>{unit}</i>
           </b>
           {last && (
             <small className="muted">
-              {daysSince === 0 ? 'Today' : `${daysSince} day${daysSince === 1 ? '' : 's'} ago`}
-              {delta != null && ` · ${delta > 0 ? '+' : ''}${Math.round(delta * 10) / 10} ${unit} in 30 days`}
+              {daysSince === 0 ? t('Today') : daysSince === 1 ? t('{n} day ago', { n: 1 }) : t('{n} days ago', { n: daysSince })}
+              {delta != null && ` · ${t('{n} {unit} in 30 days', { n: `${delta > 0 ? '+' : ''}${Math.round(delta * 10) / 10}`, unit })}`}
             </small>
           )}
         </div>
         <WeighIn unit={unit} placeholder={last ? fmtW(last.kg, unit) : '0'} label={last ? 'Update' : 'Save'} />
       </div>
-      {!last && <p className="fine">Log your weight now and then. Pull-ups, dips, push-ups and other body-weight exercises use it to count your load.</p>}
-      {all.length >= 2 && <Chart title="Body weight" unitLabel={unit} points={all.map((b) => ({ x: b.ts, y: Math.round(toDisplay(b.kg, unit) * 10) / 10 }))} format={(y) => String(y)} />}
+      {!last && <p className="fine">{t('Log your weight now and then. Pull-ups, dips, push-ups and other body-weight exercises use it to count your load.')}</p>}
+      {all.length >= 2 && <Chart title={t('Body weight')} unitLabel={unit} points={all.map((b) => ({ x: b.ts, y: Math.round(toDisplay(b.kg, unit) * 10) / 10 }))} format={(y) => String(y)} />}
       {all.length > 0 && (
         <button className="btn link" onClick={() => setOpen(!open)}>
-          {open ? 'Hide' : 'Show'} weigh-ins ({all.length})
+          {open ? t('Hide weigh-ins ({n})', { n: all.length }) : t('Show weigh-ins ({n})', { n: all.length })}
         </button>
       )}
       {open && (
@@ -82,7 +83,7 @@ export function BodyWeightCard({ unit }: { unit: Unit }) {
               <b>
                 {fmtW(b.kg, unit)} {unit}
               </b>
-              <button className="icon-btn sm" aria-label="Delete weigh-in" onClick={() => confirm('Delete this weigh-in?') && db.bodyweights.delete(b.id!)}>
+              <button className="icon-btn sm" aria-label={t('Delete weigh-in')} onClick={() => confirm(t('Delete this weigh-in?')) && db.bodyweights.delete(b.id!)}>
                 <Icon name="close" size={15} />
               </button>
             </div>

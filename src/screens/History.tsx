@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, deleteWorkout } from '../db';
 import { useLocal } from '../store';
+import { t } from '../i18n';
 import { addDays, fmtDateLong, fmtLoad, fmtN, fmtW, isStrengthSet, isWorking, startOfDay, startOfWeek, toDisplay } from '../calc';
 import type { Activity, Unit, Workout } from '../types';
 import { Chart } from '../components/Chart';
@@ -72,17 +73,17 @@ export function HistoryScreen() {
     <div className="screen">
       <div className="tiles three">
         <div className="tile">
-          <small>This week</small>
+          <small>{t('This week')}</small>
           <b>{now.n}</b>
         </div>
         <div className="tile">
-          <small>Volume</small>
+          <small>{t('Volume')}</small>
           <b>
             {fmtN(now.y)} <i>{unit}</i>
           </b>
         </div>
         <div className="tile">
-          <small>Week streak</small>
+          <small>{t('Week streak')}</small>
           <b>{streak}</b>
         </div>
       </div>
@@ -91,12 +92,12 @@ export function HistoryScreen() {
         <Heatmap days={days} unit={unit} />
       </section>
 
-      <Chart title="Weekly volume" kind="bar" unitLabel={unit} points={weekly.map((w) => ({ x: w.x, y: w.y }))} format={(y) => fmtN(y)} />
+      <Chart title={t('Weekly volume')} kind="bar" unitLabel={unit} points={weekly.map((w) => ({ x: w.x, y: w.y }))} format={(y) => fmtN(y)} />
 
       <div className="section-head">
-        <span className="label">Sessions</span>
+        <span className="label">{t('Sessions')}</span>
       </div>
-      {items.length === 0 && <div className="empty card">Finished workouts and cardio show up here.</div>}
+      {items.length === 0 && <div className="empty card">{t('Finished workouts and cardio show up here.')}</div>}
       {items.map((it) => {
         if (it.a) {
           const a = it.a;
@@ -111,7 +112,7 @@ export function HistoryScreen() {
           <section key={w.id} className={`card hist ${isOpen ? 'open' : ''}`}>
             <button className="plain" onClick={() => setOpen(isOpen ? null : w.id!)}>
               <div className="row-between">
-                <b className="ellipsis">{w.name}</b>
+                <b className="ellipsis">{t(w.name)}</b>
                 <span className="row-gap">
                   {prCount > 0 && (
                     <span className="pr-chip">
@@ -122,7 +123,7 @@ export function HistoryScreen() {
                 </span>
               </div>
               <small className="muted">
-                {fmtDateLong(w.startedAt)} · {mins} min · {ws.filter(isStrengthSet).length} sets · {fmtN(toDisplay(volBy.get(w.id!) ?? 0, unit))} {unit}
+                {fmtDateLong(w.startedAt)} · {t('{n} min', { n: mins })} · {t('{n} sets', { n: ws.filter(isStrengthSet).length })} · {fmtN(toDisplay(volBy.get(w.id!) ?? 0, unit))} {unit}
               </small>
             </button>
             {isOpen && (
@@ -133,15 +134,15 @@ export function HistoryScreen() {
                   return (
                     <div key={id} className="hx">
                       <button className="hx-name" onClick={() => setEditId(id)}>
-                        <b>{names.get(id)}</b>
+                        <b>{t(names.get(id) ?? '')}</b>
                         <Icon name="edit" size={13} className="dim" />
                       </button>
                       <div className="hx-sets">
                         {xs.map((s) => (
                           <span key={s.id} className={`hx-set ${s.type} ${s.prs?.length ? 'pr' : ''} ${s.parent != null ? 'follow' : ''}`}>
-                            {s.type === 'warmup' ? 'W ' : ''}
+                            {s.type === 'warmup' ? `${t('W')} ` : ''}
                             {s.parent != null ? (s.type === 'drop' ? `↘ ${fmtLoad(s, unit)}×${s.reps}` : `+${s.reps}`) : `${fmtLoad(s, unit)}×${s.reps}`}
-                            {s.parent == null && (s.type === 'drop' || s.type === 'myo') ? <small> {s.type === 'drop' ? 'drop' : 'myo'}</small> : null}
+                            {s.parent == null && (s.type === 'drop' || s.type === 'myo') ? <small> {s.type === 'drop' ? t('drop') : t('myo')}</small> : null}
                           </span>
                         ))}
                       </div>
@@ -151,10 +152,10 @@ export function HistoryScreen() {
                 <button
                   className="btn link danger"
                   onClick={() => {
-                    if (confirm('Delete this workout permanently?')) deleteWorkout(w.id!);
+                    if (confirm(t('Delete this workout permanently?'))) deleteWorkout(w.id!);
                   }}
                 >
-                  Delete workout
+                  {t('Delete workout')}
                 </button>
               </div>
             )}

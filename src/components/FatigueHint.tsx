@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { SetEntry, Unit } from '../types';
 import { fmtLoadU, fromDisplay, roundLoad, toDisplay } from '../calc';
+import { t } from '../i18n';
 import { FATIGUE, capacity, effReps, fatigueProfile, predictReps, predictionRange, priorLoss, rirOf, todayVsUsual } from '../fatigue';
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -19,8 +20,8 @@ export function FatigueHint({ all, today, draftW, draftR, unit, bwKg }: { all: S
   const fresh = last && now - last.ts < FATIGUE.maxRestS * 1000;
   useEffect(() => {
     if (!last) return;
-    const t = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(t);
+    const iv = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(iv);
   }, [last]);
 
   if (!last || last.type === 'drop' || last.type === 'myo' || last.weight <= 0) return null;
@@ -29,12 +30,13 @@ export function FatigueHint({ all, today, draftW, draftR, unit, bwKg }: { all: S
     const need = Math.max(0, FATIGUE.minExamples - profile.examples);
     return (
       <p className="fatigue-hint muted">
-        Learning how you tire on this exercise{need > 0 ? ` · ${need} more set${need === 1 ? '' : 's'} with normal rest` : ` · ${Math.max(0, FATIGUE.minSessions - profile.sessions)} more session(s)`}
+        {t('Learning how you tire on this exercise')}
+        {need > 0 ? ` · ${need === 1 ? t('1 more set with normal rest') : t('{n} more sets with normal rest', { n: need })}` : ` · ${t('{n} more session(s)', { n: Math.max(0, FATIGUE.minSessions - profile.sessions) })}`}
       </p>
     );
   }
   if (profile.status === 'noisy') {
-    return <p className="fatigue-hint muted">Your reps on this exercise vary too much set to set to predict reliably yet.</p>;
+    return <p className="fatigue-hint muted">{t('Your reps on this exercise vary too much set to set to predict reliably yet.')}</p>;
   }
   if (!fresh) return null;
 
@@ -71,26 +73,26 @@ export function FatigueHint({ all, today, draftW, draftR, unit, bwKg }: { all: S
         break;
       }
     }
-    if (need < 0) plan = `${target} reps is unlikely at this weight today. ~${weightFor(target)} should get you there.`;
-    else if (need <= restS) plan = `Ready for ${target} reps now.`;
-    else if (need > 300) plan = `${target} reps needs a long rest (~${mmss(need)}). Or use ~${weightFor(target)} after ~${mmss(Math.max(suggest, restS))}.`;
-    else plan = `For ${target} reps: rest until ~${mmss(need)} (${mmss(need - restS)} more).`;
+    if (need < 0) plan = t('{n} reps is unlikely at this weight today. ~{w} should get you there.', { n: target, w: weightFor(target) });
+    else if (need <= restS) plan = t('Ready for {n} reps now.', { n: target });
+    else if (need > 300) plan = t('{n} reps needs a long rest (~{rest}). Or use ~{w} after ~{after}.', { n: target, rest: mmss(need), w: weightFor(target), after: mmss(Math.max(suggest, restS)) });
+    else plan = t('For {n} reps: rest until ~{at} ({more} more).', { n: target, at: mmss(need), more: mmss(need - restS) });
   }
 
   const vs = todayVsUsual(today, profile.scale);
   return (
     <div className="fatigue-hint">
       <div>
-        {typed ? 'At' : 'Next set at'} {show(weightKg)}: <b>~{r.reps} reps now</b> <span className="muted">({r.lo}–{r.hi}{rir > 0 ? `, at RIR ${rir}` : rirOf(last) === 0 ? ', to failure' : ''})</span>
+        {typed ? t('At {w}:', { w: show(weightKg) }) : t('Next set at {w}:', { w: show(weightKg) })} <b>{t('~{n} reps now', { n: r.reps })}</b> <span className="muted">({r.lo}–{r.hi}{rir > 0 ? `, ${t('at RIR {n}', { n: rir })}` : rirOf(last) === 0 ? `, ${t('to failure')}` : ''})</span>
       </div>
       <small className="muted">
-        Rested {mmss(restS)}
-        {restS < suggest - 10 ? ` · suggested rest ~${mmss(suggest)} → ~${atSuggest} reps` : ' · more rest adds little now'}
-        {profile.targetStyle ? ' · based on how you usually stop at a target' : ''}
+        {t('Rested {t}', { t: mmss(restS) })}
+        {restS < suggest - 10 ? ` · ${t('suggested rest ~{t} → ~{n} reps', { t: mmss(suggest), n: atSuggest })}` : ` · ${t('more rest adds little now')}`}
+        {profile.targetStyle ? ` · ${t('based on how you usually stop at a target')}` : ''}
       </small>
       {plan && <small className="plan-text">{plan}</small>}
-      {!typed && !target && <small className="muted">Type your next weight (and target reps) to plan the set.</small>}
-      {vs && vs.ratio >= 1.6 && <small className="warn-text">Dropping off faster than usual today. Rest longer, or call it for this exercise.</small>}
+      {!typed && !target && <small className="muted">{t('Type your next weight (and target reps) to plan the set.')}</small>}
+      {vs && vs.ratio >= 1.6 && <small className="warn-text">{t('Dropping off faster than usual today. Rest longer, or call it for this exercise.')}</small>}
     </div>
   );
 }

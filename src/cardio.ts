@@ -1,4 +1,5 @@
 import type { Activity, ActivityKind, Unit } from './types';
+import { t } from './i18n';
 
 /**
  * Cardio: kinds, units, pace/speed, calorie estimates and bests.
@@ -19,14 +20,14 @@ export interface KindInfo {
 }
 
 export const KINDS: KindInfo[] = [
-  { id: 'run', name: 'Run', measure: 'pace', elev: true, minFast: 1000, met: 9.8 },
-  { id: 'walk', name: 'Walk', measure: 'pace', elev: true, minFast: 1000, met: 3.5 },
-  { id: 'hike', name: 'Hike', measure: 'pace', elev: true, minFast: 1000, met: 6 },
-  { id: 'cycle', name: 'Cycle', measure: 'speed', elev: true, minFast: 5000, met: 7.5 },
-  { id: 'swim', name: 'Swim', measure: 'pace', minFast: 100, met: 7 },
-  { id: 'row', name: 'Row', measure: 'pace', minFast: 500, met: 7 },
-  { id: 'elliptical', name: 'Elliptical', measure: 'none', met: 5 },
-  { id: 'other', name: 'Other cardio', measure: 'none', met: 5 },
+  { id: 'run', name: t('Run'), measure: 'pace', elev: true, minFast: 1000, met: 9.8 },
+  { id: 'walk', name: t('Walk'), measure: 'pace', elev: true, minFast: 1000, met: 3.5 },
+  { id: 'hike', name: t('Hike'), measure: 'pace', elev: true, minFast: 1000, met: 6 },
+  { id: 'cycle', name: t('Cycle'), measure: 'speed', elev: true, minFast: 5000, met: 7.5 },
+  { id: 'swim', name: t('Swim'), measure: 'pace', minFast: 100, met: 7 },
+  { id: 'row', name: t('Row'), measure: 'pace', minFast: 500, met: 7 },
+  { id: 'elliptical', name: t('Elliptical'), measure: 'none', met: 5 },
+  { id: 'other', name: t('Other cardio'), measure: 'none', met: 5 },
 ];
 export const kindInfo = (k: ActivityKind) => KINDS.find((x) => x.id === k) ?? KINDS[KINDS.length - 1];
 
@@ -143,9 +144,9 @@ export function cardioPRs(prior: Activity[], a: Activity): string[] {
   const b = bestsOf(same, a.kind);
   const k = kindInfo(a.kind);
   const out: string[] = [];
-  if (a.distanceM && (!b.longest || a.distanceM > b.longest.distanceM! + 1)) out.push('Longest');
+  if (a.distanceM && (!b.longest || a.distanceM > b.longest.distanceM! + 1)) out.push(t('Longest'));
   if (k.measure !== 'none' && a.distanceM && a.distanceM >= (k.minFast ?? 0) && a.durationS && b.fastest && a.durationS / a.distanceM < b.fastest.durationS / b.fastest.distanceM! - 1e-6)
-    out.push(k.measure === 'speed' ? 'Fastest speed' : 'Fastest pace');
-  if (a.elevM && b.mostElev && a.elevM > b.mostElev.elevM! + 1) out.push('Most climbing');
+    out.push(k.measure === 'speed' ? t('Fastest speed') : t('Fastest pace'));
+  if (a.elevM && b.mostElev && a.elevM > b.mostElev.elevM! + 1) out.push(t('Most climbing'));
   return out;
 }

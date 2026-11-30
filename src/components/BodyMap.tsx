@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Muscle } from '../types';
 import { useLocal } from '../store';
+import { t } from '../i18n';
+import { MUSCLES } from '../science';
 
 /**
  * Stylized front/back anatomy on an 8-head grid (head = 52 units):
@@ -133,7 +135,7 @@ function MusclePath({ s, p }: { s: Shape; p: Paint }) {
   const m = s.m!;
   return (
     <path d={s.d} className={`mz ${m === p.selected ? 'sel' : ''}`} fill={p.color(m, p.values[m] ?? 0)} onClick={() => p.onSelect(m)}>
-      <title>{m}</title>
+      <title>{t(MUSCLES[m].name)}</title>
     </path>
   );
 }
@@ -257,7 +259,7 @@ export function BodyMap({
           if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
         }}
       >
-        <svg className={`body-map single ${phase}`} viewBox="0 0 200 432" role="img" aria-label={`Muscle map, ${shown} view`}>
+        <svg className={`body-map single ${phase}`} viewBox="0 0 200 432" role="img" aria-label={t('Muscle map, {view} view', { view: t(shown) })}>
           <defs>
             <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
               <feGaussianBlur stdDeviation="3" result="b" />
@@ -273,10 +275,10 @@ export function BodyMap({
         </svg>
         <div className="flip-floor" />
       </div>
-      <div className="view-pills" role="tablist" aria-label="Body view">
+      <div className="view-pills" role="tablist" aria-label={t('Body view')}>
         {VIEWS.map((v) => (
           <button key={v} role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} onClick={() => go(v)}>
-            {v}
+            {t(v)}
           </button>
         ))}
       </div>

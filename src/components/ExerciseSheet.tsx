@@ -7,6 +7,7 @@ import { Sheet } from './Sheet';
 import { Icon } from './Icon';
 import { MuscleEditor, type MuscleSplit } from './MuscleEditor';
 import { PlanToggles } from './PlanToggles';
+import { t , tGroup } from '../i18n';
 
 /**
  * Create an exercise (no id) or edit one (id). Edits save as you go and apply everywhere
@@ -21,7 +22,7 @@ function GroupChips({ value, onChange }: { value: string; onChange: (g: string) 
     <div className="chips wrap">
       {GROUPS.map((g) => (
         <button key={g} className={`chip ${value === g ? 'on' : ''}`} onClick={() => onChange(g)}>
-          {g}
+          {tGroup(g)}
         </button>
       ))}
     </div>
@@ -34,13 +35,13 @@ function LoadChips({ bodyweight, onChange }: { bodyweight: boolean; onChange: (b
     <>
       <div className="chips">
         <button className={`chip ${!bodyweight ? 'on' : ''}`} onClick={() => onChange(false)}>
-          Resistance
+          {t('Resistance')}
         </button>
         <button className={`chip ${bodyweight ? 'on' : ''}`} onClick={() => onChange(true)}>
-          Body weight
+          {t('Body weight')}
         </button>
       </div>
-      <p className="fine">{bodyweight ? 'Logs your body weight, plus any weight you add (or minus assistance).' : 'You log the weight on the bar, dumbbells or machine.'}</p>
+      <p className="fine">{bodyweight ? t('Logs your body weight, plus any weight you add (or minus assistance).') : t('You log the weight on the bar, dumbbells or machine.')}</p>
     </>
   );
 }
@@ -60,7 +61,7 @@ function CreateExercise({ initialName, initialGroup, onClose, onCreated }: { ini
   };
 
   const trimmed = name.trim();
-  const problem = !trimmed ? 'Give it a name.' : !split.primary.length ? 'Pick at least one primary muscle.' : null;
+  const problem = !trimmed ? t('Give it a name.') : !split.primary.length ? t('Pick at least one primary muscle.') : null;
 
   const create = async () => {
     if (problem || busy) return;
@@ -68,7 +69,7 @@ function CreateExercise({ initialName, initialGroup, onClose, onCreated }: { ini
     const dupe = await db.exercises.filter((e) => e.name.toLowerCase() === trimmed.toLowerCase()).first();
     if (dupe) {
       setBusy(false);
-      alert(`"${dupe.name}" already exists. Find it in the Library.`);
+      alert(t('"{name}" already exists. Find it in the Library.', { name: t(dupe.name) }));
       return;
     }
     const newId = await db.exercises.add({ name: trimmed, group: group || 'Arms', primary: split.primary, secondary: split.secondary, custom: true, mine, ...(bodyweight ? { load: 'bodyweight' as const } : {}) });
@@ -77,28 +78,28 @@ function CreateExercise({ initialName, initialGroup, onClose, onCreated }: { ini
   };
 
   return (
-    <Sheet title="New exercise" onClose={onClose}>
-      <label className="form-label">Name</label>
-      <input value={name} placeholder="e.g. Landmine Press" onChange={(e) => setName(e.target.value)} autoFocus={!initialName} />
+    <Sheet title={t('New exercise')} onClose={onClose}>
+      <label className="form-label">{t('Name')}</label>
+      <input value={name} placeholder={t('e.g. Landmine Press')} onChange={(e) => setName(e.target.value)} autoFocus={!initialName} />
 
       <label className="form-label">
-        Group <small className="muted">for filtering</small>
+        {t('Group')} <small className="muted">{t('for filtering')}</small>
       </label>
       <GroupChips value={group} onChange={pickGroup} />
 
-      <label className="form-label">Type</label>
+      <label className="form-label">{t('Type')}</label>
       <LoadChips bodyweight={bodyweight} onChange={setBodyweight} />
 
-      <label className="form-label">Muscles worked</label>
+      <label className="form-label">{t('Muscles worked')}</label>
       <MuscleEditor value={split} onChange={setSplit} />
 
       <button className={`toggle-row ${mine ? 'on' : ''}`} onClick={() => setMine(!mine)}>
-        <Icon name="star" size={18} filled={mine} /> Add to My exercises
+        <Icon name="star" size={18} filled={mine} /> {t('Add to My exercises')}
       </button>
 
       {problem && <p className="fine center">{problem}</p>}
       <button className="btn primary big" disabled={!!problem || busy} onClick={create}>
-        <Icon name="check" size={18} /> Create exercise
+        <Icon name="check" size={18} /> {t('Create exercise')}
       </button>
     </Sheet>
   );
@@ -111,14 +112,14 @@ function EditExercise({ id, onClose }: { id: number; onClose: () => void }) {
   const save = (patch: Partial<Exercise>) => db.exercises.update(id, patch);
 
   const del = async () => {
-    if (!confirm(`Delete ${ex.name}? It will be removed from every plan.`)) return;
+    if (!confirm(t('Delete {name}? It will be removed from every plan.', { name: t(ex.name) }))) return;
     if (await deleteExercise(id)) onClose();
-    else alert('This exercise has logged sets, so it is kept to protect your history. You can take it off My exercises instead.');
+    else alert(t('This exercise has logged sets, so it is kept to protect your history. You can take it off My exercises instead.'));
   };
 
   return (
-    <Sheet title="Edit exercise" onClose={onClose}>
-      <label className="form-label">Name</label>
+    <Sheet title={t('Edit exercise')} onClose={onClose}>
+      <label className="form-label">{t('Name')}</label>
       <input
         value={name ?? ex.name}
         onChange={(e) => {
@@ -127,28 +128,28 @@ function EditExercise({ id, onClose }: { id: number; onClose: () => void }) {
         }}
         onBlur={() => setName(null)}
       />
-      <p className="fine">Changes apply everywhere this exercise appears, including past history.</p>
+      <p className="fine">{t('Changes apply everywhere this exercise appears, including past history.')}</p>
 
       <button className={`toggle-row ${ex.mine ? 'on' : ''}`} onClick={() => save({ mine: !ex.mine })}>
-        <Icon name="star" size={18} filled={!!ex.mine} /> In My exercises
+        <Icon name="star" size={18} filled={!!ex.mine} /> {t('In My exercises')}
       </button>
 
-      <label className="form-label">In plans</label>
+      <label className="form-label">{t('In plans')}</label>
       <PlanToggles exId={id} />
 
       <label className="form-label">
-        Group <small className="muted">for filtering</small>
+        {t('Group')} <small className="muted">{t('for filtering')}</small>
       </label>
       <GroupChips value={ex.group} onChange={(g) => save({ group: g })} />
 
-      <label className="form-label">Type</label>
+      <label className="form-label">{t('Type')}</label>
       <LoadChips bodyweight={ex.load === 'bodyweight'} onChange={(bw) => bw !== (ex.load === 'bodyweight') && setExerciseLoad(id, bw)} />
 
-      <label className="form-label">Muscles worked</label>
+      <label className="form-label">{t('Muscles worked')}</label>
       <MuscleEditor value={{ primary: ex.primary, secondary: ex.secondary }} onChange={(v) => save(v)} />
 
       <button className="btn link danger" onClick={del}>
-        <Icon name="trash" size={16} /> Delete exercise
+        <Icon name="trash" size={16} /> {t('Delete exercise')}
       </button>
     </Sheet>
   );

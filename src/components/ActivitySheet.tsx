@@ -5,6 +5,7 @@ import { showPR, useLocal } from '../store';
 import { KINDS, cardioPRs, distUnit, elevUnit, fmtDist, fmtEffort, fromDist, fromElev, kcalOf, kindInfo, toDist, toElev } from '../cardio';
 import type { Activity, ActivityKind, Unit } from '../types';
 import { Sheet } from './Sheet';
+import { t } from '../i18n';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const toLocalInput = (ts: number) => {
@@ -74,13 +75,13 @@ function Form({ a, unit, bodyKg, defKind, onSaved, onClose }: { a?: Activity; un
   };
 
   const remove = async () => {
-    if (a?.id == null || !confirm('Delete this activity permanently?')) return;
+    if (a?.id == null || !confirm(t('Delete this activity permanently?'))) return;
     await db.activities.delete(a.id);
     onClose();
   };
 
   return (
-    <Sheet title={a ? `Edit ${k.name.toLowerCase()}` : 'Log cardio'} onClose={onClose}>
+    <Sheet title={a ? t('Edit {kind}', { kind: k.name.toLowerCase() }) : t('Log cardio')} onClose={onClose}>
       <div className="act-form">
         <div className="chips wrap">
           {KINDS.map((x) => (
@@ -91,65 +92,65 @@ function Form({ a, unit, bodyKg, defKind, onSaved, onClose }: { a?: Activity; un
         </div>
 
         <label className="act-row">
-          <span className="label">Started</span>
+          <span className="label">{t('Started')}</span>
           <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
         </label>
 
         <div>
-          <span className="label">Time</span>
+          <span className="label">{t('Time')}</span>
           <div className="act-grid three">
             <label className="field">
-              <input inputMode="numeric" placeholder="0" value={h} onChange={(e) => setH(e.target.value)} aria-label="Hours" />
-              <small>hr</small>
+              <input inputMode="numeric" placeholder="0" value={h} onChange={(e) => setH(e.target.value)} aria-label={t('Hours')} />
+              <small>{t('hr')}</small>
             </label>
             <label className="field">
-              <input inputMode="numeric" placeholder="0" value={m} onChange={(e) => setM(e.target.value)} aria-label="Minutes" />
-              <small>min</small>
+              <input inputMode="numeric" placeholder="0" value={m} onChange={(e) => setM(e.target.value)} aria-label={t('Minutes')} />
+              <small>{t('min')}</small>
             </label>
             <label className="field">
-              <input inputMode="numeric" placeholder="0" value={s} onChange={(e) => setS(e.target.value)} aria-label="Seconds" />
-              <small>sec</small>
+              <input inputMode="numeric" placeholder="0" value={s} onChange={(e) => setS(e.target.value)} aria-label={t('Seconds')} />
+              <small>{t('sec')}</small>
             </label>
           </div>
         </div>
 
         <div className={`act-grid ${k.elev ? 'two' : 'one'}`}>
           <label className="field">
-            <input inputMode="decimal" placeholder={k.measure === 'none' ? 'optional' : '0'} value={dist} onChange={(e) => setDist(e.target.value)} aria-label="Distance" />
-            <small>Distance ({distUnit(kind, unit)})</small>
+            <input inputMode="decimal" placeholder={k.measure === 'none' ? t('optional') : '0'} value={dist} onChange={(e) => setDist(e.target.value)} aria-label={t('Distance')} />
+            <small>{t('Distance ({unit})', { unit: distUnit(kind, unit) })}</small>
           </label>
           {k.elev && (
             <label className="field">
-              <input inputMode="numeric" placeholder="optional" value={elev} onChange={(e) => setElev(e.target.value)} aria-label="Elevation gain" />
-              <small>Climb ({elevUnit(unit)})</small>
+              <input inputMode="numeric" placeholder={t('optional')} value={elev} onChange={(e) => setElev(e.target.value)} aria-label={t('Elevation gain')} />
+              <small>{t('Climb ({unit})', { unit: elevUnit(unit) })}</small>
             </label>
           )}
         </div>
 
         <div className="act-grid two">
           <label className="field">
-            <input inputMode="numeric" placeholder="optional" value={hr} onChange={(e) => setHr(e.target.value)} aria-label="Average heart rate" />
-            <small>Avg heart rate (bpm)</small>
+            <input inputMode="numeric" placeholder={t('optional')} value={hr} onChange={(e) => setHr(e.target.value)} aria-label={t('Average heart rate')} />
+            <small>{t('Avg heart rate (bpm)')}</small>
           </label>
           <label className="field">
-            <input inputMode="numeric" placeholder={cal?.estimated ? `≈ ${cal.kcal}` : 'optional'} value={kcal} onChange={(e) => setKcal(e.target.value)} aria-label="Calories" />
-            <small>Calories</small>
+            <input inputMode="numeric" placeholder={cal?.estimated ? `≈ ${cal.kcal}` : t('optional')} value={kcal} onChange={(e) => setKcal(e.target.value)} aria-label={t('Calories')} />
+            <small>{t('Calories')}</small>
           </label>
         </div>
 
-        <input placeholder="Notes (route, how it felt…)" value={note} onChange={(e) => setNote(e.target.value)} />
+        <input placeholder={t('Notes (route, how it felt…)')} value={note} onChange={(e) => setNote(e.target.value)} />
 
         {(effort || cal) && (
           <div className="act-summary">
             {effort && (
               <span>
-                <small>{k.measure === 'speed' ? 'Avg speed' : 'Avg pace'}</small>
+                <small>{k.measure === 'speed' ? t('Avg speed') : t('Avg pace')}</small>
                 <b>{effort}</b>
               </span>
             )}
             {cal && (
               <span>
-                <small>Calories</small>
+                <small>{t('Calories')}</small>
                 <b>
                   {cal.estimated ? '≈ ' : ''}
                   {cal.kcal}
@@ -158,14 +159,14 @@ function Form({ a, unit, bodyKg, defKind, onSaved, onClose }: { a?: Activity; un
             )}
           </div>
         )}
-        {!bodyKg && !kcal && <p className="fine">Log your body weight in Progress and calories are estimated for you.</p>}
+        {!bodyKg && !kcal && <p className="fine">{t('Log your body weight in Progress and calories are estimated for you.')}</p>}
 
         <button className="btn primary big" disabled={!ok} onClick={save}>
-          {a ? 'Save changes' : 'Save activity'}
+          {a ? t('Save changes') : t('Save activity')}
         </button>
         {a && (
           <button className="btn link danger" onClick={remove}>
-            Delete activity
+            {t('Delete activity')}
           </button>
         )}
       </div>

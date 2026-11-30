@@ -4,6 +4,7 @@ import { Capacitor } from '@capacitor/core';
 import { Haptics } from '@capacitor/haptics';
 import { db } from '../db';
 import { useLocal } from '../store';
+import { t } from '../i18n';
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
@@ -33,8 +34,8 @@ export function RestTimer({ workoutId }: { workoutId: number }) {
 
   useEffect(() => {
     if (!lastTs) return;
-    const t = window.setInterval(() => setNow(Date.now()), 250);
-    return () => window.clearInterval(t);
+    const id = window.setInterval(() => setNow(Date.now()), 250);
+    return () => window.clearInterval(id);
   }, [lastTs]);
 
   const elapsed = (now - lastTs) / 1000;
@@ -54,17 +55,17 @@ export function RestTimer({ workoutId }: { workoutId: number }) {
   return (
     <div className={`rest-timer ${done ? 'done' : ''}`} role="timer" aria-live="polite">
       <div className="rest-fill" style={{ transform: `scaleX(${pct})` }} />
-      <button className="rest-adj" aria-label="30 seconds less" onClick={() => setTotal(Math.max(30, total - 30))}>
+      <button className="rest-adj" aria-label={t('30 seconds less')} onClick={() => setTotal(Math.max(30, total - 30))}>
         −30
       </button>
       <div className="rest-mid">
-        <small>{done ? 'Rest done' : 'Rest'}</small>
-        <b>{done ? 'Next set!' : mmss(left)}</b>
+        <small>{done ? t('Rest done') : t('Rest')}</small>
+        <b>{done ? t('Next set!') : mmss(left)}</b>
       </div>
-      <button className="rest-adj" aria-label="30 seconds more" onClick={() => setTotal(Math.min(600, total + 30))}>
+      <button className="rest-adj" aria-label={t('30 seconds more')} onClick={() => setTotal(Math.min(600, total + 30))}>
         +30
       </button>
-      <button className="rest-x" aria-label="Hide rest timer" onClick={() => setHidden(lastTs)}>
+      <button className="rest-x" aria-label={t('Hide rest timer')} onClick={() => setHidden(lastTs)}>
         ×
       </button>
     </div>
