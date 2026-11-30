@@ -199,7 +199,7 @@ button.card:active { transform: scale(0.985); border-color: var(--line2); }
 .chips.center { justify-content: center; flex-wrap: wrap; overflow: visible; }
 .chip {
   flex: none; background: var(--panel); border: 1px solid var(--line); border-radius: 999px;
-  padding: 7px 14px; font-size: 13.5px; font-weight: 600; color: var(--muted); white-space: nowrap;
+  padding: 7px 14px; font-size: 13.5px; font-weight: 600; letter-spacing: 0.02em; color: var(--muted); white-space: nowrap;
   transition: all 0.2s var(--ease);
 }
 .chip.on { background: rgba(var(--a-rgb), 0.2); border-color: var(--blue); color: var(--ice); box-shadow: 0 0 14px -4px rgba(var(--a-rgb), 0.8); }
