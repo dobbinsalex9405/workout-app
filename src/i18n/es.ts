@@ -4,4 +4,5 @@ import { workout } from './es-workout';
 import { progress } from './es-progress';
 import { library } from './es-library';
 
-export const ES: Record<string, string> = { ...library, ...app, ...workout, ...progress };
+const ES: Record<string, string> = { ...library, ...app, ...workout, ...progress };
+export default ES;

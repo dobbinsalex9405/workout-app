@@ -691,3 +691,4 @@ p.fatigue-hint { font-size: 12.5px; }
 .lang-pick { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; padding: 24px; background: var(--bg); }
 .lang-card { width: min(100%, 340px); display: flex; flex-direction: column; gap: 12px; text-align: center; }
 .lang-card h2 { margin: 0 0 6px; font-size: 22px; }
+.lang-select { width: 100%; padding: 13px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel2); color: var(--text, inherit); font: inherit; font-weight: 600; }

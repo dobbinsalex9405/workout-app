@@ -7,7 +7,7 @@ import type { Unit } from '../types';
 import { Icon } from '../components/Icon';
 import { BUILD, PLATFORM, canUpdate, checkForUpdate, openUpdate } from '../update';
 import { sendFeedback, type FeedbackCategory } from '../feedback';
-import { LANGS, lang, setLang, t } from '../i18n';
+import { lang, langsPhoneFirst, setLang, t, type Lang } from '../i18n';
 
 export function SettingsScreen({ onClose }: { onClose: () => void }) {
   const [unit, setUnit] = useLocal<Unit>('unit', 'lb');
@@ -76,13 +76,13 @@ export function SettingsScreen({ onClose }: { onClose: () => void }) {
         <div className="screen">
           <section className="card">
             <span className="label">{t('Language')}</span>
-            <div className="seg">
-              {LANGS.map((l) => (
-                <button key={l.id} className={lang === l.id ? 'on' : ''} onClick={() => lang !== l.id && setLang(l.id)}>
+            <select className="lang-select" value={lang} onChange={(e) => setLang(e.target.value as Lang)} aria-label={t('Language')}>
+              {langsPhoneFirst().map((l) => (
+                <option key={l.id} value={l.id}>
                   {l.name}
-                </button>
+                </option>
               ))}
-            </div>
+            </select>
           </section>
 
           <section className="card">

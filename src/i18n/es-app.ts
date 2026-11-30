@@ -1,4 +1,6 @@
 export const app: Record<string, string> = {
+  'Other languages…': 'Otros idiomas…',
+  'You can change this anytime in Settings.': 'Puedes cambiarlo cuando quieras en Ajustes.',
   High: 'Alto',
   Convention: 'Convención',
   // Tabs, top bar

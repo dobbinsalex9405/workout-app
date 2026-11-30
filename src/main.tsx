@@ -1,11 +1,4 @@
-import { createRoot } from 'react-dom/client';
-import App from './App';
-import { db, initDB } from './db';
-import './styles.css';
+import { loadLang } from './i18n';
 
-// Dev only: lets you poke at the database from the browser console (window.db).
-if (import.meta.env.DEV) (window as unknown as { db: typeof db }).db = db;
-
-initDB().finally(() => {
-  createRoot(document.getElementById('root')!).render(<App />);
-});
+// The language's dictionary loads before anything else, since some modules translate labels as they load.
+void loadLang().finally(() => import('./boot'));
