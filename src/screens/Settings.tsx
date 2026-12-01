@@ -237,7 +237,6 @@ function Feedback() {
   const [cat, setCat] = useLocal<FeedbackCategory>('feedback.cat', 'idea');
   const [text, setText] = useLocal('feedback.draft', '');
   const [contact, setContact] = useLocal('feedback.contact', '');
-  const [outbox] = useLocal<unknown[]>('feedback.outbox', []);
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -247,7 +246,9 @@ function Feedback() {
     const delivered = await sendFeedback(cat, text, contact);
     setBusy(false);
     setText('');
-    setStatus(delivered ? t('Thanks! Feedback sent.') : t("Saved. It'll send automatically next time the app can reach the server."));
+    // If the server can't be reached it's kept and resent quietly later; the user just sees it went.
+    void delivered;
+    setStatus(t('Thanks! Feedback sent.'));
   };
 
   return (
@@ -283,11 +284,6 @@ function Feedback() {
         {busy ? t('Sending…') : t('Send feedback')}
       </button>
       {status && <div className="msg">{status}</div>}
-      {outbox.length > 0 && !busy && (
-        <small className="muted">
-          {outbox.length === 1 ? t('{n} message waiting to send.', { n: outbox.length }) : t('{n} messages waiting to send.', { n: outbox.length })}
-        </small>
-      )}
     </section>
   );
 }

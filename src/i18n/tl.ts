@@ -1,5 +1,6 @@
 /** Filipino (Tagalog) UI text, keyed by the English text in the code. */
 const D: Record<string, string> = {
+  'Recovered in': 'Recover sa',
   "Chest": "Dibdib",
   "Back (group)": "Likod",
   "Legs": "Binti",

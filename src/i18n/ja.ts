@@ -1,5 +1,6 @@
 /** Japanese UI text, keyed by the English text in the code. */
 const D: Record<string, string> = {
+  'Recovered in': '回復まで',
   "Chest": "胸",
   "Back (group)": "背中",
   "Legs": "脚",

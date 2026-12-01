@@ -1,5 +1,6 @@
 /** Brazilian Portuguese UI text, keyed by the English text in the code. */
 const D: Record<string, string> = {
+  'Recovered in': 'Recupera em',
   "Chest": "Peito",
   "Back (group)": "Costas",
   "Legs": "Pernas",

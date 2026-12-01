@@ -1,5 +1,6 @@
 /** Korean UI text, keyed by the English text in the code. */
 const D: Record<string, string> = {
+  'Recovered in': '회복까지',
   "Chest": "가슴",
   "Back (group)": "등",
   "Legs": "하체",

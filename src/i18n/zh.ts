@@ -1,5 +1,6 @@
 /** Simplified Chinese (mainland) UI text, keyed by the English text in the code. */
 const D: Record<string, string> = {
+  'Recovered in': '恢复还需',
   "Chest": "胸部",
   "Back (group)": "背部",
   "Legs": "腿部",

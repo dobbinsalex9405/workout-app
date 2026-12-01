@@ -1,5 +1,6 @@
 /** Russian UI text, keyed by the English text in the code. */
 const D: Record<string, string> = {
+  'Recovered in': 'Восст. через',
   "Chest": "Грудь",
   "Back (group)": "Спина",
   "Legs": "Ноги",

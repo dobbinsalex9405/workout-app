@@ -1,4 +1,5 @@
 export const progress: Record<string, string> = {
+  'Recovered in': 'Recupera en',
   // Progress overview
   'Exercises tracked': 'Ejercicios registrados',
   '{n}+ sessions and {w}+ weeks without a new best': '{n}+ sesiones y {w}+ semanas sin una nueva marca',

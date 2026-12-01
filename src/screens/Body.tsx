@@ -131,8 +131,8 @@ function MuscleDetail({ m, s, mode, range, exName, onClose }: { m: Muscle; s: Mu
           <b>{Math.round(s.fatigue * 100)}%</b>
         </div>
         <div className="tile">
-          <small>{t('Ready in')}</small>
-          <b>{fmtHours(s.readyInHours)}</b>
+          <small>{t('Recovered in')}</small>
+          <b>{s.readyInHours > 0 ? fmtHours(s.readyInHours) : '✓'}</b>
         </div>
         <div className={`tile ${mode === 'volume' ? 'hl' : ''}`}>
           <small>{t('Sets / wk')}</small>

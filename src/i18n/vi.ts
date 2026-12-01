@@ -1,5 +1,6 @@
 /** Vietnamese UI text, keyed by the English text in the code. */
 const D: Record<string, string> = {
+  'Recovered in': 'Hồi phục sau',
   "Chest": "Ngực",
   "Back (group)": "Lưng",
   "Legs": "Chân",
