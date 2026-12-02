@@ -7,7 +7,10 @@ import { setLocal } from './store';
  * Only the public release list is fetched: nothing about you or your data is sent.
  */
 declare const __BUILD__: number;
+declare const __STORE__: boolean;
 export const BUILD = typeof __BUILD__ === 'number' ? __BUILD__ : 0;
+/** App Store / TestFlight build: the App Store handles updates, so no GitHub check or AltStore link. */
+export const STORE = typeof __STORE__ === 'boolean' && __STORE__;
 export const PLATFORM = Capacitor.getPlatform() as 'ios' | 'android' | 'web';
 
 const REPO = 'dobbinsalex9405/workout-app';
@@ -22,7 +25,7 @@ export interface UpdateInfo {
 }
 
 /** Native builds from the cloud know their number; the web version updates itself. */
-export const canUpdate = () => PLATFORM !== 'web' && BUILD > 0;
+export const canUpdate = () => PLATFORM !== 'web' && BUILD > 0 && !STORE;
 
 /** Check GitHub (at most every 6 hours unless forced). Result lands in `update.available`. */
 export async function checkForUpdate(force = false): Promise<UpdateInfo | null | 'error'> {

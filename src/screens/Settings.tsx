@@ -5,7 +5,7 @@ import { ACCENTS, type Accent, type Mode } from '../theme';
 import { REFERENCES, WARMUP_DEFAULT_PCT } from '../science';
 import type { Unit } from '../types';
 import { Icon } from '../components/Icon';
-import { BUILD, PLATFORM, canUpdate, checkForUpdate, openUpdate } from '../update';
+import { BUILD, PLATFORM, STORE, canUpdate, checkForUpdate, openUpdate } from '../update';
 import { sendFeedback, type FeedbackCategory } from '../feedback';
 import { lang, langsPhoneFirst, setLang, t, type Lang } from '../i18n';
 
@@ -226,7 +226,7 @@ function AppVersion() {
           )}
           {status && <div className="msg">{status}</div>}
         </>
-      ) : (
+      ) : STORE ? null : (
         <small className="muted">{t('The web version updates itself when you reload.')}</small>
       )}
     </section>

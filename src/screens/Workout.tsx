@@ -12,7 +12,7 @@ import { MUSCLES, WARMUP_DEFAULT_PCT } from '../science';
 import type { Plan, SetEntry, SetType, Unit, Workout } from '../types';
 import { ExercisePicker } from '../components/ExercisePicker';
 import { StallSheet } from '../components/StallSheet';
-import { BUILD, PLATFORM, openUpdate, type UpdateInfo } from '../update';
+import { BUILD, PLATFORM, STORE, openUpdate, type UpdateInfo } from '../update';
 import { ExerciseSheet } from '../components/ExerciseSheet';
 import { Icon } from '../components/Icon';
 import { planName } from '../components/PlanToggles';
@@ -112,7 +112,7 @@ function AutoEndedNote() {
 function UpdateBanner() {
   const [info] = useLocal<UpdateInfo | null>('update.available', null);
   const [dismissed, setDismissed] = useLocal('update.dismissed', 0);
-  if (!info || info.build <= BUILD || dismissed >= info.build) return null;
+  if (STORE || !info || info.build <= BUILD || dismissed >= info.build) return null;
   return (
     <section className="card update-banner">
       <Icon name="download" size={18} />
