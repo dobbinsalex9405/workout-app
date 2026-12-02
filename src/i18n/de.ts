@@ -1,5 +1,6 @@
 /** German UI text, keyed by the English text in the code. */
 const D: Record<string, string> = {
+  'New PR!': 'Neuer PR!',
   'Recovered in': 'Erholt in',
   "Chest": "Brust",
   "Back (group)": "Rücken",

@@ -692,3 +692,9 @@ p.fatigue-hint { font-size: 12.5px; }
 .lang-card { width: min(100%, 340px); display: flex; flex-direction: column; gap: 12px; text-align: center; }
 .lang-card h2 { margin: 0 0 6px; font-size: 22px; }
 .lang-select { width: 100%; padding: 13px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel2); color: var(--text, inherit); font: inherit; font-weight: 600; }
+/* New PR: the forge strike, with the PR where the logo would be */
+.pr-strike { z-index: 1001; }
+.pr-words { display: flex; flex-direction: column; align-items: center; text-align: center; color: #fff; will-change: transform, opacity; margin-top: -6px; }
+.pr-words .pr-title { margin-top: 0; font-size: clamp(38px, 11vw, 52px); letter-spacing: 0.04em; }
+.pr-words .pr-detail { color: #9fb3cc; }
+.pr-words .pr-kinds span { background: rgba(47, 123, 255, 0.2); color: #d9f2ff; border-color: rgba(53, 200, 255, 0.55); }

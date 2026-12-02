@@ -1,5 +1,6 @@
 /** French UI text, keyed by the English text in the code. */
 const D: Record<string, string> = {
+  'New PR!': 'Nouveau PR !',
   'Recovered in': 'Récup. dans',
   "Chest": "Pectoraux",
   "Back (group)": "Dos",

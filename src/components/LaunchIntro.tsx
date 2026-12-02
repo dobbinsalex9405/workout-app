@@ -24,8 +24,8 @@ const REST_X = 214;
  * speed (so E² of the height). Gravity is picked so the fall takes FALL ms.
  */
 const DROP = 430;
-const FALL = 300; // a fast, heavy fall: it hits like a hammer
-const E = 0.16; // and barely bounces
+const FALL = 400;
+const E = 0.42;
 const G = (2 * DROP) / (FALL * FALL);
 const V0 = G * FALL; // speed at the first impact
 const B1 = (2 * V0 * E) / G; // duration of the first bounce
@@ -38,8 +38,8 @@ const T = {
 };
 /** Landings: left end first, then the right end, then the left again, then it rocks flat. */
 const HITS = [T.drop + FALL, T.drop + FALL + B1, T.drop + FALL + B1 + B2];
-const TILT = [-17, -6, 2.5, -1]; // degrees: as it starts falling, and at each landing
-const ROCK = 260; // ms of rocking on the face before it sits still
+const TILT = [-17, -13, 8, -3.5]; // degrees: as it starts falling, and at each landing
+const ROCK = 440; // ms of rocking on the face before it sits still
 const TOTAL = T.out[1];
 /** Half the span of the big plates' feet: a tilted dumbbell rests on this corner. */
 const FOOT = 68;
@@ -64,7 +64,7 @@ function squashAt(t: number) {
   let s = 0;
   HITS.forEach((h, i) => {
     const k = (t - h) / 150;
-    if (k >= 0 && k < 1) s += [0.22, 0.04, 0.012][i] * Math.sin(Math.PI * k) * (1 - k);
+    if (k >= 0 && k < 1) s += [0.16, 0.07, 0.025][i] * Math.sin(Math.PI * k) * (1 - k);
   });
   return s;
 }
@@ -95,12 +95,7 @@ const PLATES: { x: number; w: number; h: number }[] = [
   { x: 68, w: 10, h: 26 },
 ];
 const PLATE_Y = -33; // the plates' centre line
-const SPARKS = [-1, 1].flatMap((dir) => [0, 1, 2, 3].map((i) => ({ dir, y: -4 - i * 7, len: 30 - i * 6, dist: 90 + i * 16 })));
-/** Shockwaves from the impact: rings along the anvil face, and echoes through the whole screen. */
-const FACE_WAVES = [0, 130, 260];
-const AIR_WAVES = [0, 180, 360];
-/** The screen's jolt on impact, in px. */
-const SHAKE = 9;
+const SPARKS = [-1, 1].flatMap((dir) => [0, 1, 2].map((i) => ({ dir, y: -4 - i * 7, len: 26 - i * 6, dist: 74 + i * 12 })));
 
 export function LaunchIntro({ onDone }: { onDone: () => void }) {
   const root = useRef<HTMLDivElement>(null);
@@ -111,9 +106,6 @@ export function LaunchIntro({ onDone }: { onDone: () => void }) {
   const glow = useRef<SVGEllipseElement>(null);
   const sparks = useRef<SVGGElement>(null);
   const word = useRef<HTMLDivElement>(null);
-  const stage = useRef<HTMLDivElement>(null);
-  const waves = useRef<SVGGElement>(null);
-  const air = useRef<SVGGElement>(null);
   const done = useRef(false);
 
   useEffect(() => {
@@ -181,30 +173,6 @@ export function LaunchIntro({ onDone }: { onDone: () => void }) {
         s(ln, 'opacity', sp > 0 && sp < 1 ? 1 - sp : 0);
       });
 
-      // 3b. shockwaves: flat rings race along the face, round ones echo out through the screen,
-      // and the whole stage jolts and settles
-      waves.current?.querySelectorAll('ellipse').forEach((el, i) => {
-        const k = (t - HITS[0] - FACE_WAVES[i]) / 640;
-        if (k < 0 || k >= 1) return void s(el, 'opacity', 0);
-        const rx = 24 + easeOut(k) * (260 - i * 30);
-        s(el, 'rx', rx.toFixed(1));
-        s(el, 'ry', (rx * 0.13).toFixed(1));
-        s(el, 'stroke-width', (5 * (1 - k) + 0.6).toFixed(2));
-        s(el, 'opacity', ((1 - k) * (0.95 - i * 0.25)).toFixed(3));
-      });
-      air.current?.querySelectorAll('circle').forEach((el, i) => {
-        const k = (t - HITS[0] - AIR_WAVES[i]) / 900;
-        if (k < 0 || k >= 1) return void s(el, 'opacity', 0);
-        s(el, 'r', (20 + easeOut(k) * (420 - i * 60)).toFixed(1));
-        s(el, 'stroke-width', (6 * (1 - k) + 0.5).toFixed(2));
-        s(el, 'opacity', ((1 - k) ** 1.5 * (0.6 - i * 0.16)).toFixed(3));
-      });
-      if (stage.current) {
-        const k = (t - HITS[0]) / 1000;
-        const j = k > 0 && k < 0.6 ? SHAKE * Math.exp(-k * 7) : 0;
-        stage.current.style.transform = j ? `translate(${(j * 0.35 * Math.sin(k * 61)).toFixed(2)}px, ${(j * Math.sin(k * 47)).toFixed(2)}px)` : '';
-      }
-
       // 4. name, hold, fade into the app
       if (word.current) {
         const w = easeOut(span(t, T.word[0], T.word[1]));
@@ -237,7 +205,7 @@ export function LaunchIntro({ onDone }: { onDone: () => void }) {
 
   return (
     <div ref={root} className="launch-intro" onClick={skip} role="presentation" aria-hidden="true">
-      <div ref={stage} className="launch-stage">
+      <div className="launch-stage">
         <svg viewBox="30 20 340 310" className="launch-art">
           <defs>
             <linearGradient id="li-anvil" x1="0" y1="0" x2="0" y2="1">
@@ -269,11 +237,6 @@ export function LaunchIntro({ onDone }: { onDone: () => void }) {
             </filter>
           </defs>
 
-          <g ref={air} fill="none" stroke="#8fe0ff">
-            {AIR_WAVES.map((_, i) => (
-              <circle key={i} cx={REST_X} cy={FACE} r="20" opacity="0" />
-            ))}
-          </g>
           <ellipse ref={glow} cx="200" cy="314" rx="150" ry="22" fill="url(#li-pool)" opacity="0.35" />
 
           <g ref={anvil} opacity="0">
@@ -282,12 +245,6 @@ export function LaunchIntro({ onDone }: { onDone: () => void }) {
             <path d="M 122 199.5 L 330 199.5" stroke="#d9f2ff" strokeOpacity="0.35" strokeWidth="1.5" strokeLinecap="round" />
             <ellipse ref={shadow} cx={REST_X} cy={FACE + 2} rx="40" ry="5" fill="#000" opacity="0" filter="url(#li-soft)" />
             <rect ref={streak} x="100" y={FACE - 2} width="250" height="4" rx="2" fill="url(#li-streak)" opacity="0" />
-          </g>
-
-          <g ref={waves} fill="none" stroke="#8fe0ff">
-            {FACE_WAVES.map((_, i) => (
-              <ellipse key={i} cx={REST_X} cy={FACE} rx="24" ry="3" opacity="0" />
-            ))}
           </g>
 
           <g ref={sparks} stroke="#bfefff" strokeWidth="2.5" strokeLinecap="round">

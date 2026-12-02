@@ -1,5 +1,6 @@
 /** Hindi UI text, keyed by the English text in the code. */
 const D: Record<string, string> = {
+  'New PR!': 'नया PR!',
   'Recovered in': 'रिकवरी में',
   "Chest": "सीना",
   "Back (group)": "पीठ",

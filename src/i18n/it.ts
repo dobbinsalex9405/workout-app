@@ -1,5 +1,6 @@
 /** Italian UI text, keyed by the English text in the code. */
 const D: Record<string, string> = {
+  'New PR!': 'Nuovo PR!',
   'Recovered in': 'Recupero in',
   "Chest": "Petto",
   "Back (group)": "Schiena",

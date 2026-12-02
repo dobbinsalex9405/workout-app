@@ -1,4 +1,5 @@
 export const app: Record<string, string> = {
+  'New PR!': '¡Nuevo PR!',
   'Other languages…': 'Otros idiomas…',
   'You can change this anytime in Settings.': 'Puedes cambiarlo cuando quieras en Ajustes.',
   High: 'Alto',
