@@ -197,6 +197,7 @@ jobs:
           SITE="https://${OWNER}.github.io/${REPO}"
           mkdir -p site
           cp assets/icon-only.png site/icon.png
+          cp site-pages/* site/
           jq -n             --arg site "$SITE"             --arg version "1.0.${{ github.run_number }}"             --arg build "${{ github.run_number }}"             --arg date "$(date -u +%Y-%m-%dT%H:%M:%SZ)"             --arg notes "$SUMMARY"             --arg url "https://github.com/${GITHUB_REPOSITORY}/releases/download/build-${{ github.run_number }}/WorkoutApp.ipa"             --argjson size "$(stat -c%s WorkoutApp.ipa)"             --arg repo "https://github.com/${GITHUB_REPOSITORY}"             '{
               name: "MyoForge",
               identifier: "com.workoutapp.source",
