@@ -1,0 +1,23 @@
+Screen recording: attached below (recorded on a physical iPhone, latest iOS, starting from launch).
+
+1) PURPOSE AND AUDIENCE
+MyoForge is a gym workout log for people who lift weights (beginners to experienced lifters) and also do cardio. It solves the problem of remembering what you lifted last time and whether you are progressing: each set is pre-filled from the previous session, estimated 1-rep max and personal records are tracked automatically, stalled lifts are flagged, and a body map shows which muscles are fatigued or recovered. Runs, rides, swims and other cardio can be logged too.
+
+2) HOW TO USE IT (no login, no account, no sample files needed)
+- First launch: an intro animation plays, then pick a language (13 available) and a short guide appears.
+- Workout tab: tap "Empty workout" or start a plan, add an exercise, tap Log to record sets (weight x reps). A rest timer starts after each set. Finish the workout to save it. Beating a previous best shows a "New PR!" animation.
+- Progress tab: lift trends, estimated 1RM, PRs and stalls.
+- Body tab: muscle map with fatigue, weekly volume and "Recovered in".
+- Runner icon (top left of the Workout tab): log cardio.
+- History and Plans tabs: past workouts, and saved routines.
+- Settings: appearance, language, backup export/import, and a Feedback form.
+
+3) EXTERNAL SERVICES
+None for core functionality. There is no account system, no analytics, no ads, no AI service and no payments. All workout data is stored only on the device.
+The only network use: the optional Feedback form in Settings sends the typed message (plus an optional name/email the user chooses to enter, and the app build number) over HTTPS to a small server run by the developer. Links in the "Science" notes open PubMed/PMC articles in the browser.
+
+4) REGIONAL DIFFERENCES
+None. The app works the same in every region. Only the interface language changes (the user chooses it).
+
+5) REGULATED INDUSTRY / THIRD-PARTY MATERIAL
+Not applicable. MyoForge is a general fitness log, not a medical device, and gives no medical advice. It contains no third-party protected content. No user-generated content is shared with other users, so no reporting or blocking is needed. There are no in-app purchases or paid features.
