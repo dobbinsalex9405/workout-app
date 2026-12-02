@@ -9,6 +9,9 @@ name: Native builds
 #   gh workflow run native.yml -f summary="New PR rules, edit exercises, brachioradialis"
 # Test build for the developer's own phone only (pre-release, nobody else is notified):
 #   gh workflow run native.yml -f summary="..." -f beta=true
+# Also send the iPhone build to TestFlight (App Store Connect app com.myoforge.app):
+#   gh workflow run native.yml -f summary="..." -f testflight=true
+# Needs repo secrets ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (an App Store Connect API key, Admin role).
 on:
   workflow_dispatch:
     inputs:
@@ -17,6 +20,10 @@ on:
         required: true
       beta:
         description: Test build only (pre-release). Not shown to users, banner or AltStore.
+        type: boolean
+        default: false
+      testflight:
+        description: Also sign and upload the iPhone app to TestFlight / App Store Connect
         type: boolean
         default: false
 
@@ -100,6 +107,54 @@ jobs:
         with:
           name: ios
           path: WorkoutApp.ipa
+
+  # App Store / TestFlight: Xcode signs with the API key (cloud-managed certificates and profiles,
+  # nothing to keep on this PC) and uploads straight to App Store Connect.
+  testflight:
+    if: ${{ inputs.testflight }}
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+      - run: npx cap sync ios
+      - name: Archive, sign and upload
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          echo "$ASC_KEY_P8" > "$KEY"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            PRODUCT_BUNDLE_IDENTIFIER=com.myoforge.app DEVELOPMENT_TEAM=3QAT4C82DY CODE_SIGN_STYLE=Automatic \
+            MARKETING_VERSION=1.0 CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            "${AUTH[@]}" archive
+          cat > "$RUNNER_TEMP/export.plist" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>3QAT4C82DY</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
+            -exportPath "$RUNNER_TEMP/export" "${AUTH[@]}"
+          rm -f "$KEY"
 
   release:
     needs: [android, ios]
