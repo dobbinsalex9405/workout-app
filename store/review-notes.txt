@@ -1,7 +1,7 @@
 Response to Guideline 2.1 - Information Needed. Answers are numbered to match your request.
 
 1. SCREEN RECORDING
-Attached in App Review Information > Attachment. Recorded on a physical iPhone running the latest iOS, using this build (installed from TestFlight). It starts by launching the app from the Home Screen and shows the typical flow: choosing a language, starting a workout, logging sets, a new personal record, finishing the workout, Progress, Body (recovery map), logging cardio, History, Plans and Settings (including Feedback).
+Attached in App Review Information > Attachment. Recorded on a physical iPhone running the latest iOS, using this build (installed from TestFlight), with the developer's own workout history already in the app. It starts with launching the app (intro animation) and shows the typical flow: starting an empty workout, adding an exercise, choosing a set type, logging a warm-up set and Myo-reps sets, the rest timer, finishing the workout, then History, Plans, Progress (estimated 1-rep max for each exercise) and Body (muscle fatigue, recovery and weekly volume).
 The app has no account registration, login or account deletion (there are no accounts at all), no user-generated content shared with other users (so no reporting or blocking is needed), and no paid content or features.
 
 2. PURPOSE, TARGET AUDIENCE, PROBLEM AND VALUE
