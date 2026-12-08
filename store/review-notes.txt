@@ -21,7 +21,7 @@ No login, credentials, account or sample files are needed.
 
 4. EXTERNAL SERVICES, TOOLS OR PLATFORMS
 None are used to deliver the core functionality. There is no account or authentication service, no analytics, no ads, no payment processor, no AI service and no third-party data provider. All workout data is stored only on the device.
-The only network use: the optional Feedback form in Settings sends the typed message, an optional name/email the user chooses to enter, and the app build number over HTTPS to a small server run by the developer. Links in the in-app "Science" notes open PubMed/PMC articles in the browser.
+The only network use: the optional Feedback form in Settings sends the typed message, an optional name/email the user chooses to enter, and the app build number over HTTPS to a small server run by the developer (reached through Tailscale Funnel). If it cannot be reached, the message waits on the device and is sent later; nothing else depends on it. Links in the in-app "Science" notes open PubMed/PMC articles in the browser.
 
 5. REGIONAL DIFFERENCES
 None. The app functions the same in all regions. Only the interface language differs, and the user chooses it.
