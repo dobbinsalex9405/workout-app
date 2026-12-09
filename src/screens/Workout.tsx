@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { BodyWeightPrompt } from '../components/BodyWeight';
 import { db, deleteWorkout, latestBodyWeight } from '../db';
 import { setLocal, showPR, useLocal } from '../store';
-import { addedOf, detectPRs, e1rm, fmtDateLong, fmtLoad, fmtLoadU, fmtW, fromDisplay, isFollowup, isStrengthSet, isWorking, roundLoad, stallInfo, toDisplay, toSessions, warmupFor } from '../calc';
+import { addedOf, detectPRs, fmtDateLong, fmtLoad, fmtLoadU, fmtW, fromDisplay, isFollowup, isStrengthSet, isWorking, roundLoad, stallInfo, toDisplay, toSessions, warmupFor } from '../calc';
 import { DROP_FACTOR } from '../science';
 import { SetTypeSheet } from '../components/SetTypeSheet';
 import { FatigueHint } from '../components/FatigueHint';
@@ -278,6 +278,9 @@ function ExerciseCard({ workout, exId, unit }: { workout: Workout; exId: number;
   const lastWid = others.length ? Math.max(...others.map((s) => s.workoutId)) : -1;
   const prev = others.filter((s) => s.workoutId === lastWid).sort((a, b) => a.ts - b.ts);
   const stall = stallInfo(toSessions(all.filter((s) => s.workoutId !== workout.id)));
+  // Shown next to the name: this workout's best estimated 1RM once a working set is logged, before that last session's.
+  const sessions = toSessions(all);
+  const e1 = (sessions.find((x) => x.workoutId === workout.id)?.e1rm ?? 0) ||(sessions.filter((x) => x.workoutId !== workout.id).pop()?.e1rm ?? 0);
 
   // Half-typed values survive reloads, app switches, and screen lock.
   const [draft, setDraft] = useLocal<Draft>(`draft.${workout.id}.${exId}`, { w: '', r: '', t: 'normal' });
@@ -354,7 +357,10 @@ function ExerciseCard({ workout, exId, unit }: { workout: Workout; exId: number;
     <section ref={card} className={`card ex ${flash ? 'focus-flash' : ''}`}>
       <div className="ex-head">
         <div className="grow">
-          <h3 className="ellipsis">{ex ? t(ex.name) : '…'}</h3>
+          <div className="ex-title">
+            <h3 className="ellipsis">{ex ? t(ex.name) : '…'}</h3>
+            {e1 > 0 && <span className="e1-head">{t('e1RM {w}', { w: fmtW(e1, unit) })}</span>}
+          </div>
           <small className="muted ellipsis">{ex?.primary.map((m) => t(MUSCLES[m].name)).join(' · ')}</small>
         </div>
         {stall.stalled && (
@@ -398,7 +404,6 @@ function ExerciseCard({ workout, exId, unit }: { workout: Workout; exId: number;
                         RIR {s.rir == null ? '–' : s.rir >= 5 ? '4+' : s.rir}
                       </button>
                     )}
-                    {w && !s.prs?.length && !kids.length && <span className="muted xs e1">{t('e1RM {w}', { w: fmtW(e1rm(s.weight, s.reps), unit) })}</span>}
                     {s.prs?.length ? (
                       <span className="pr-chip">
                         <Icon name="trophy" size={12} /> PR
