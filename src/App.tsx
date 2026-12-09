@@ -18,6 +18,7 @@ import { db } from './db';
 import { LangPicker } from './components/LangPicker';
 import { t } from './i18n';
 import { applyTheme, watchSystem, type Accent, type Mode } from './theme';
+import { RestAlertSync } from './restAlert';
 
 const TABS: { id: string; label: string; icon: IconName }[] = [
   { id: 'workout', label: 'Workout', icon: 'workout' },
@@ -168,6 +169,7 @@ export default function App() {
       {cardio && <CardioScreen onClose={() => setCardio(false)} />}
       {settings && <SettingsScreen onClose={() => setSettings(false)} />}
       <PRFlash />
+      <RestAlertSync />
       {!intro && !lang && <LangPicker />}
       {guide && !intro && lang && <Guide whatsNew={guide === 'whatsnew'} onClose={closeGuide} />}
       {intro && <LaunchIntro onDone={endIntro} />}

@@ -506,6 +506,13 @@ button.card:active { transform: scale(0.985); border-color: var(--line2); }
 .auto-ended b { color: var(--ice); }
 
 /* Update banner */
+.cloud-offer { flex-direction: row; align-items: flex-start; gap: 10px; border-color: rgba(var(--c-rgb), 0.45); }
+.cloud-offer > .icon-svg { color: var(--cyan); flex: none; margin-top: 2px; }
+.cloud-offer p { margin: 0 0 4px; line-height: 1.45; }
+.cloud-offer b { color: var(--ice); }
+.cloud-offer .row-gap { margin-top: 10px; flex-wrap: wrap; }
+.cloud-status { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.cloud-status .icon-svg { vertical-align: -2px; color: var(--cyan); }
 .update-banner { flex-direction: row; align-items: flex-start; gap: 10px; border-color: rgba(var(--c-rgb), 0.45); }
 .update-banner > .icon-svg { color: var(--cyan); flex: none; margin-top: 2px; }
 .update-banner p { margin: 0 0 4px; line-height: 1.45; }

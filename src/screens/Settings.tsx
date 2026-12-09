@@ -8,6 +8,8 @@ import { Icon } from '../components/Icon';
 import { BUILD, PLATFORM, STORE, canUpdate, checkForUpdate, openUpdate } from '../update';
 import { sendFeedback, type FeedbackCategory } from '../feedback';
 import { lang, langsPhoneFirst, setLang, t, type Lang } from '../i18n';
+import { cloudSupported } from '../cloudBackup';
+import { CloudBackupStatus, RestAlertSetting } from '../components/CloudBackup';
 
 export function SettingsScreen({ onClose }: { onClose: () => void }) {
   const [unit, setUnit] = useLocal<Unit>('unit', 'lb');
@@ -123,6 +125,8 @@ export function SettingsScreen({ onClose }: { onClose: () => void }) {
             <small className="muted">{t('One lighter set before your first working set, rounded to loadable plates. 60–80% is the evidence-backed range; one very light set did worst in testing.')}</small>
           </section>
 
+          <RestAlertSetting />
+
           <section className="card">
             <span className="label">{t('Help')}</span>
             <button className="btn secondary big" onClick={() => setLocal('ui.guide', 'guide')}>
@@ -148,7 +152,8 @@ export function SettingsScreen({ onClose }: { onClose: () => void }) {
 
           <section className="card">
             <span className="label">{t('Your data')}</span>
-            <p className="muted sm">{t("Everything lives on this device only. Back up regularly, since it's your only copy.")}</p>
+            <p className="muted sm">{cloudSupported() ? t('Your workouts live on this phone, with an automatic copy in your iCloud.') : t("Everything lives on this device only. Back up regularly, since it's your only copy.")}</p>
+            <CloudBackupStatus />
             <button className="btn secondary big" onClick={backup}>
               {t('Export backup')}
             </button>

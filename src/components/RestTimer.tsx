@@ -23,7 +23,8 @@ async function buzz() {
 /**
  * Rest timer pinned to the bottom of an active workout. Starts from your last logged set,
  * counts down (default 3:00, adjustable), and buzzes when it's time for the next set.
- * Works while the app is open; a locked/backgrounded phone pauses the app, so no buzz then.
+ * The buzz only works while the app is open (a locked phone pauses it); for a locked phone the
+ * end time is also handed to the OS as a notification (restAlert.ts).
  */
 export function RestTimer({ workoutId }: { workoutId: number }) {
   const lastTs = useLiveQuery(async () => (await db.sets.where('workoutId').equals(workoutId).toArray()).reduce((m, s) => Math.max(m, s.ts), 0), [workoutId]) ?? 0;

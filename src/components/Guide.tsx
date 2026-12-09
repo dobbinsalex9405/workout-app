@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { STORE } from '../update';
+import { cloudSupported } from '../cloudBackup';
 import { Icon, type IconName } from './Icon';
 import { t } from '../i18n';
 
@@ -143,7 +144,7 @@ const GUIDE: Page[] = [
     body: (
       <L
         items={[
-          'Your data lives only on this phone. Use Settings → Export backup now and then.',
+          cloudSupported() ? 'Your data lives on this phone and is copied to your iCloud automatically. Settings → Export backup makes an extra copy.' : 'Your data lives only on this phone. Use Settings → Export backup now and then.',
           'Settings → **Feedback** sends bugs and ideas straight to the developer.',
           // The App Store build has no update banner: the App Store updates it.
           ...(STORE ? [] : ['Updates show up as a banner on the Workout tab. Your data carries over.']),

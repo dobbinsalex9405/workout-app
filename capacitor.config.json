@@ -4,5 +4,8 @@
   "webDir": "dist",
   "backgroundColor": "#030509",
   "ios": { "contentInset": "never" },
-  "server": { "androidScheme": "https" }
+  "server": { "androidScheme": "https" },
+  "plugins": {
+    "LocalNotifications": { "presentationOptions": [] }
+  }
 }
