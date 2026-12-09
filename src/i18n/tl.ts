@@ -749,5 +749,7 @@ const D: Record<string, string> = {
   "A notification when rest is over, even with the phone locked or the app closed.": "Notification kapag tapos na ang pahinga, kahit naka-lock ang phone o sarado ang app.",
   "Your workouts live on this phone, with an automatic copy in your iCloud.": "Nasa phone na ito ang mga workout mo, may awtomatikong kopya sa iCloud mo.",
   "Your data lives on this phone and is copied to your iCloud automatically. Settings → Export backup makes an extra copy.": "Nasa phone na ito ang data mo at awtomatikong kinokopya sa iCloud mo. Ang Settings → I-export ang backup ay gumagawa ng dagdag na kopya.",
+  "Treadmill": "Treadmill",
+  "Incline (%)": "Incline (%)",
 };
 export default D;

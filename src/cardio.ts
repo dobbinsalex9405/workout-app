@@ -13,6 +13,8 @@ export interface KindInfo {
   measure: 'pace' | 'speed' | 'none';
   /** Show the elevation field. */
   elev?: boolean;
+  /** Show the incline (%) field instead (treadmill). */
+  incline?: boolean;
   /** Shortest distance (m) that counts for a "fastest pace" record, so a 200 m jog can't take it. */
   minFast?: number;
   /** MET used when there's no distance to work from (Compendium of Physical Activities). */
@@ -21,6 +23,8 @@ export interface KindInfo {
 
 export const KINDS: KindInfo[] = [
   { id: 'run', name: t('Run'), measure: 'pace', elev: true, minFast: 1000, met: 9.8 },
+  // Walking or running; incline walking is as common as running on it. Calories use speed + incline.
+  { id: 'treadmill', name: t('Treadmill'), measure: 'pace', incline: true, minFast: 1000, met: 8 },
   { id: 'walk', name: t('Walk'), measure: 'pace', elev: true, minFast: 1000, met: 3.5 },
   { id: 'hike', name: t('Hike'), measure: 'pace', elev: true, minFast: 1000, met: 6 },
   { id: 'cycle', name: t('Cycle'), measure: 'speed', elev: true, minFast: 5000, met: 7.5 },
@@ -99,9 +103,10 @@ export function kcalOf(a: Activity, bodyKg?: number): { kcal: number; estimated:
   const min = a.durationS / 60;
   const k = kindInfo(a.kind);
   let met = k.met;
-  if (a.distanceM && (a.kind === 'run' || a.kind === 'walk' || a.kind === 'hike')) {
+  if (a.distanceM && (a.kind === 'run' || a.kind === 'walk' || a.kind === 'hike' || a.kind === 'treadmill')) {
     const v = a.distanceM / min; // m/min
-    const grade = a.elevM ? Math.min(0.15, a.elevM / a.distanceM) : 0;
+    // Treadmill: the incline you set (treadmills go to ~15%, some 30-40%). Outdoors: climb over distance.
+    const grade = a.kind === 'treadmill' ? Math.min(0.4, Math.max(0, (a.inclinePct ?? 0) / 100)) : a.elevM ? Math.min(0.15, a.elevM / a.distanceM) : 0;
     const running = a.kind === 'run' || v > 134; // above ~5 mph you're running
     const vo2 = running ? 0.2 * v + 0.9 * v * grade + 3.5 : 0.1 * v + 1.8 * v * grade + 3.5;
     return { kcal: Math.round(((vo2 * bodyKg) / 1000) * 5 * min), estimated: true };

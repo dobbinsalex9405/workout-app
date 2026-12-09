@@ -34,6 +34,7 @@ function Form({ a, unit, bodyKg, defKind, onSaved, onClose }: { a?: Activity; un
   const [s, setS] = useState(a ? String(d0 % 60 || '') : '');
   const [dist, setDist] = useState(a?.distanceM ? round(toDist(a.distanceM, a.kind, unit)) : '');
   const [elev, setElev] = useState(a?.elevM ? String(Math.round(toElev(a.elevM, unit))) : '');
+  const [incline, setIncline] = useState(a?.inclinePct != null ? String(a.inclinePct) : '');
   const [hr, setHr] = useState(a?.hr ? String(a.hr) : '');
   const [kcal, setKcal] = useState(a?.kcal ? String(a.kcal) : '');
   const [note, setNote] = useState(a?.note ?? '');
@@ -48,11 +49,12 @@ function Form({ a, unit, bodyKg, defKind, onSaved, onClose }: { a?: Activity; un
     durationS: Math.round(durationS),
     distanceM: distV && distV > 0 ? fromDist(distV, kind, unit) : undefined,
     elevM: k.elev && num(elev) ? fromElev(num(elev)!, unit) : undefined,
+    inclinePct: k.incline && num(incline) ? num(incline) : undefined,
     hr: num(hr) && num(hr)! > 0 ? Math.round(num(hr)!) : undefined,
     kcal: num(kcal) && num(kcal)! > 0 ? Math.round(num(kcal)!) : undefined,
     note: note.trim() || undefined,
   };
-  const bad = [h, m, s, dist, elev, hr, kcal].some((v) => v.trim() !== '' && !(Number(v) >= 0));
+  const bad = [h, m, s, dist, elev, incline, hr, kcal].some((v) => v.trim() !== '' && !(Number(v) >= 0));
   const ok = durationS > 0 && !bad;
   const effort = fmtEffort(draft, unit);
   const cal = kcalOf(draft, bodyKg);
@@ -114,7 +116,7 @@ function Form({ a, unit, bodyKg, defKind, onSaved, onClose }: { a?: Activity; un
           </div>
         </div>
 
-        <div className={`act-grid ${k.elev ? 'two' : 'one'}`}>
+        <div className={`act-grid ${k.elev || k.incline ? 'two' : 'one'}`}>
           <label className="field">
             <input inputMode="decimal" placeholder={k.measure === 'none' ? t('optional') : '0'} value={dist} onChange={(e) => setDist(e.target.value)} aria-label={t('Distance')} />
             <small>{t('Distance ({unit})', { unit: distUnit(kind, unit) })}</small>
@@ -123,6 +125,12 @@ function Form({ a, unit, bodyKg, defKind, onSaved, onClose }: { a?: Activity; un
             <label className="field">
               <input inputMode="numeric" placeholder={t('optional')} value={elev} onChange={(e) => setElev(e.target.value)} aria-label={t('Elevation gain')} />
               <small>{t('Climb ({unit})', { unit: elevUnit(unit) })}</small>
+            </label>
+          )}
+          {k.incline && (
+            <label className="field">
+              <input inputMode="decimal" placeholder={t('optional')} value={incline} onChange={(e) => setIncline(e.target.value)} aria-label={t('Incline (%)')} />
+              <small>{t('Incline (%)')}</small>
             </label>
           )}
         </div>

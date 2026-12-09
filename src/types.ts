@@ -39,7 +39,7 @@ export interface Exercise {
   load?: 'bodyweight';
 }
 
-export type ActivityKind = 'run' | 'walk' | 'hike' | 'cycle' | 'swim' | 'row' | 'elliptical' | 'other';
+export type ActivityKind = 'run' | 'treadmill' | 'walk' | 'hike' | 'cycle' | 'swim' | 'row' | 'elliptical' | 'other';
 
 /** A cardio session: run, ride, swim… Logged by hand. Distance is always stored in meters. */
 export interface Activity {
@@ -52,6 +52,8 @@ export interface Activity {
   distanceM?: number;
   /** Elevation gain, meters. */
   elevM?: number;
+  /** Treadmill: average incline, percent. */
+  inclinePct?: number;
   /** Average heart rate, bpm. */
   hr?: number;
   /** Calories you entered (from a watch). Otherwise the app estimates them. */

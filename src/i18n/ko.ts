@@ -749,5 +749,7 @@ const D: Record<string, string> = {
   "A notification when rest is over, even with the phone locked or the app closed.": "휴식이 끝나면 알려 줘요. 폰이 잠겨 있거나 앱이 닫혀 있어도 와요.",
   "Your workouts live on this phone, with an automatic copy in your iCloud.": "운동 기록은 이 폰에 있고, 내 iCloud에도 자동으로 복사돼요.",
   "Your data lives on this phone and is copied to your iCloud automatically. Settings → Export backup makes an extra copy.": "데이터는 이 폰에 있고 내 iCloud에 자동으로 복사돼요. 설정 → 백업 내보내기로 복사본을 하나 더 만들 수 있어요.",
+  "Treadmill": "트레드밀",
+  "Incline (%)": "경사 (%)",
 };
 export default D;

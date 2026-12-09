@@ -749,5 +749,7 @@ const D: Record<string, string> = {
   "A notification when rest is over, even with the phone locked or the app closed.": "Uma notificação quando o descanso acabar, mesmo com o celular bloqueado ou o app fechado.",
   "Your workouts live on this phone, with an automatic copy in your iCloud.": "Seus treinos ficam neste celular, com uma cópia automática no seu iCloud.",
   "Your data lives on this phone and is copied to your iCloud automatically. Settings → Export backup makes an extra copy.": "Seus dados ficam neste celular e são copiados automaticamente para o seu iCloud. Ajustes → Exportar backup faz uma cópia extra.",
+  "Treadmill": "Esteira",
+  "Incline (%)": "Inclinação (%)",
 };
 export default D;
