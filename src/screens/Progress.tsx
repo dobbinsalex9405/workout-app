@@ -249,18 +249,13 @@ function FatigueCard({ sets, unit, topKg }: { sets: SetEntry[]; unit: Unit; topK
               ))}
             </div>
             <p className="muted sm">
-              {p.scale > 1.15
-                ? t('You tire {n}% faster than the research average on this lift.', { n: Math.round((p.scale - 1) * 100) })
-                : p.scale < 0.87
-                  ? t('You tire {n}% slower than the research average on this lift.', { n: Math.round((1 - p.scale) * 100) })
-                  : t('You tire about the same as the research average on this lift.')}{' '}
               {t('Based on {n} set pairs from {s} sessions.', { n: p.examples, s: p.sessions })}
             </p>
             {p.status === 'ready' ? (
               <p className="muted sm">
-                {Math.round(p.p80 ?? 1) > 1
-                  ? t('Checked against your own history: 80% of predictions landed within ±{n} reps.', { n: Math.max(1, Math.round(p.p80 ?? 1)) })
-                  : t('Checked against your own history: 80% of predictions landed within ±{n} rep.', { n: Math.max(1, Math.round(p.p80 ?? 1)) })}
+                {Math.ceil(p.p80 ?? 1) > 1
+                  ? t('Checked against your own history: 80% of predictions landed within ±{n} reps.', { n: Math.max(1, Math.ceil(p.p80 ?? 1)) })
+                  : t('Checked against your own history: 80% of predictions landed within ±{n} rep.', { n: 1 })}
               </p>
             ) : (
               <p className="muted sm">{t('Your sets vary too much to predict reliably yet ({n} reps off in 80% of checks), so workout predictions stay hidden.', { n: p.p80?.toFixed(1) ?? '' })}</p>

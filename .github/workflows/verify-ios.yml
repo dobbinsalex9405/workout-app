@@ -1,0 +1,33 @@
+name: Verify iOS candidate
+on:
+  push:
+    branches: [release/myoforge-lockscreen]
+permissions:
+  contents: read
+jobs:
+  unsigned:
+    runs-on: macos-latest
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: APP_STORE=1 npm run build
+      - run: npx cap sync ios
+      - name: Verify app and embedded extension without signing
+        run: |
+          set -eo pipefail
+          xcodebuild -quiet -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/products" CODE_SIGNING_ALLOWED=NO MYO_BASE_ID=com.myoforge.app MYO_APP_ENTITLEMENTS=App/App.entitlements build
+          DIR="$RUNNER_TEMP/products/Build/Products/Release-iphoneos/App.app"
+          test -f "$DIR/PlugIns/RestWidget.appex/RestWidget"
+          test "$(plutil -extract CFBundleIdentifier raw "$DIR/Info.plist")" = com.myoforge.app
+          test "$(plutil -extract CFBundleIdentifier raw "$DIR/PlugIns/RestWidget.appex/Info.plist")" = com.myoforge.app.rest
+          echo "Unsigned app and widget verified at $GITHUB_SHA"

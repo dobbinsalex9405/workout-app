@@ -1,4 +1,5 @@
 import { setLocal } from './store';
+import { previewWords } from './previewWords';
 
 /**
  * Languages. Text is written in English in the code and wrapped in t('...'); each other language is a
@@ -82,7 +83,7 @@ export async function loadLang() {
 
 /** Translate. `{name}` placeholders are filled from `vars`. */
 export function t(en: string, vars?: Record<string, string | number>): string {
-  let s = DICT[en] ?? en;
+  let s = previewWords[lang]?.[en] ?? DICT[en] ?? en;
   if (vars) for (const k in vars) s = s.split(`{${k}}`).join(String(vars[k]));
   return s;
 }

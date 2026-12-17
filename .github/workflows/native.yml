@@ -142,8 +142,8 @@ jobs:
           AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
-            PRODUCT_BUNDLE_IDENTIFIER=com.myoforge.app DEVELOPMENT_TEAM=3QAT4C82DY CODE_SIGN_STYLE=Automatic \
-            CODE_SIGN_ENTITLEMENTS=App/App.entitlements \
+            MYO_BASE_ID=com.myoforge.app DEVELOPMENT_TEAM=3QAT4C82DY CODE_SIGN_STYLE=Automatic \
+            MYO_APP_ENTITLEMENTS=App/App.entitlements \
             MARKETING_VERSION=${{ inputs.version }} CURRENT_PROJECT_VERSION=${{ github.run_number }} \
             "${AUTH[@]}" archive
           cat > "$RUNNER_TEMP/export.plist" <<'PLIST'

@@ -1,0 +1,3 @@
+Typeface: Inter (SIL Open Font License, see Inter-License.txt).
+Adapted athletic base mesh from Mint, CC0 1.0. https://mint.gg/free-3d-models/athletic-male-base-mesh
+Muscle regions are illustrative.

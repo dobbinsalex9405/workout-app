@@ -27,6 +27,7 @@ export const VOLUME_BANDS = [
 export const VOLUME_TARGET = { min: 10, max: 20 };
 
 export function volumeBand(setsPerWeek: number) {
+  if (setsPerWeek === VOLUME_TARGET.max) return VOLUME_BANDS[3];
   return VOLUME_BANDS.find((b) => setsPerWeek >= b.min && setsPerWeek < b.max) ?? VOLUME_BANDS[0];
 }
 

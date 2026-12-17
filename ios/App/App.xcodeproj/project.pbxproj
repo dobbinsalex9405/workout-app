@@ -18,6 +18,11 @@
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
 		A1B2C3D40000000000000001 /* CloudBackupPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000011 /* CloudBackupPlugin.swift */; };
 		A1B2C3D40000000000000002 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000012 /* MainViewController.swift */; };
+B47A00000000000000000010 = {isa = PBXBuildFile; fileRef = B47A00000000000000000000;  };
+B47A00000000000000000011 = {isa = PBXBuildFile; fileRef = B47A00000000000000000001;  };
+B47A00000000000000000012 = {isa = PBXBuildFile; fileRef = B47A00000000000000000000;  };
+B47A00000000000000000013 = {isa = PBXBuildFile; fileRef = B47A00000000000000000002;  };
+B47A00000000000000000014 = {isa = PBXBuildFile; fileRef = B47A00000000000000000004; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -35,6 +40,10 @@
 		A1B2C3D40000000000000011 /* CloudBackupPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudBackupPlugin.swift; sourceTree = "<group>"; };
 		A1B2C3D40000000000000012 /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
 		A1B2C3D40000000000000013 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
+B47A00000000000000000000 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestAttributes.swift; sourceTree = "<group>"; };
+B47A00000000000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestActivityPlugin.swift; sourceTree = "<group>"; };
+B47A00000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestWidget.swift; sourceTree = "<group>"; };
+B47A00000000000000000004 = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; path = RestWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -62,6 +71,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3041FED79650016851F /* App.app */,
+B47A00000000000000000004,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -73,6 +83,9 @@
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				A1B2C3D40000000000000012 /* MainViewController.swift */,
+B47A00000000000000000000,
+B47A00000000000000000001,
+B47A00000000000000000002,
 				A1B2C3D40000000000000011 /* CloudBackupPlugin.swift */,
 				A1B2C3D40000000000000013 /* App.entitlements */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
@@ -95,10 +108,12 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
+B47A00000000000000000023,
 			);
 			buildRules = (
 			);
 			dependencies = (
+B47A00000000000000000025,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -108,6 +123,7 @@
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
 		};
+B47A00000000000000000020 = {isa = PBXNativeTarget; buildConfigurationList = B47A00000000000000000021; buildPhases = (B47A00000000000000000022,); buildRules = (); dependencies = (); name = RestWidget; productName = RestWidget; productReference = B47A00000000000000000004; productType = "com.apple.product-type.app-extension"; };
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -140,9 +156,13 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
+B47A00000000000000000020,
 				504EC3031FED79650016851F /* App */,
 			);
 		};
+B47A00000000000000000023 = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (B47A00000000000000000014,); name = "Embed App Extensions"; runOnlyForDeploymentPostprocessing = 0; };
+B47A00000000000000000024 = {isa = PBXContainerItemProxy; containerPortal = 504EC2FC1FED79650016851F; proxyType = 1; remoteGlobalIDString = B47A00000000000000000020; remoteInfo = RestWidget; };
+B47A00000000000000000025 = {isa = PBXTargetDependency; target = B47A00000000000000000020; targetProxy = B47A00000000000000000024; };
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
@@ -169,10 +189,12 @@
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 				A1B2C3D40000000000000002 /* MainViewController.swift in Sources */,
+B47A00000000000000000010, B47A00000000000000000011,
 				A1B2C3D40000000000000001 /* CloudBackupPlugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+B47A00000000000000000022 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (B47A00000000000000000012, B47A00000000000000000013,); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXVariantGroup section */
@@ -319,7 +341,9 @@
 				);
 				MARKETING_VERSION = 1.0;
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
-				PRODUCT_BUNDLE_IDENTIFIER = com.workoutapp.app;
+				MYO_BASE_ID = com.workoutapp.app;
+                PRODUCT_BUNDLE_IDENTIFIER = "$(MYO_BASE_ID)";
+                CODE_SIGN_ENTITLEMENTS = "$(MYO_APP_ENTITLEMENTS)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_VERSION = 5.0;
@@ -340,7 +364,9 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.workoutapp.app;
+				MYO_BASE_ID = com.workoutapp.app;
+                PRODUCT_BUNDLE_IDENTIFIER = "$(MYO_BASE_ID)";
+                CODE_SIGN_ENTITLEMENTS = "$(MYO_APP_ENTITLEMENTS)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
 				SWIFT_VERSION = 5.0;
@@ -348,6 +374,8 @@
 			};
 			name = Release;
 		};
+B47A00000000000000000030 = {isa = XCBuildConfiguration; buildSettings = { APPLICATION_EXTENSION_API_ONLY = YES; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 1.0; INFOPLIST_FILE = App/RestInfo.plist; IPHONEOS_DEPLOYMENT_TARGET = 16.2; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks",); MYO_BASE_ID = com.workoutapp.app; PRODUCT_BUNDLE_IDENTIFIER = "$(MYO_BASE_ID).rest"; PRODUCT_NAME = "$(TARGET_NAME)"; SKIP_INSTALL = YES; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Debug; };
+B47A00000000000000000031 = {isa = XCBuildConfiguration; buildSettings = { APPLICATION_EXTENSION_API_ONLY = YES; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 1.0; INFOPLIST_FILE = App/RestInfo.plist; IPHONEOS_DEPLOYMENT_TARGET = 16.2; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks",); MYO_BASE_ID = com.workoutapp.app; PRODUCT_BUNDLE_IDENTIFIER = "$(MYO_BASE_ID).rest"; PRODUCT_NAME = "$(TARGET_NAME)"; SKIP_INSTALL = YES; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Release; };
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -369,6 +397,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+B47A00000000000000000021 = {isa = XCConfigurationList; buildConfigurations = (B47A00000000000000000030,B47A00000000000000000031,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */

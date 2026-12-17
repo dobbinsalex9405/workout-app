@@ -1,3 +1,4 @@
+import { MiniBody } from '../components/BodyMap';
 import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db';
@@ -158,7 +159,7 @@ function PlanList({ onOpen }: { onOpen: (id: number) => void }) {
       {plans.map((p) => {
         const muscles = [...new Set(p.exerciseIds.flatMap((id) => exs?.get(id)?.primary ?? []))].slice(0, 5);
         return (
-          <button key={p.id} className="card plan-card" onClick={() => onOpen(p.id!)}>
+          <button key={p.id} className="card plan-card" onClick={() => onOpen(p.id!)}><MiniBody muscles={muscles}/>
             <div className="row-between">
               <b className="ellipsis">{planName(p.name)}</b>
               <span className="muted sm nowrap">
@@ -317,7 +318,7 @@ function Library() {
         {list.length === 0 && <div className="empty">{t('No matches.')}</div>}
       </section>
       <button className="btn secondary big" onClick={() => setCreating(true)}>
-        <Icon name="plus" size={20} /> Create a custom exercise
+        <Icon name="plus" size={20} /> {t('Create a custom exercise')}
       </button>
       {creating && <ExerciseSheet initialName={q.trim()} initialGroup={group} onClose={() => setCreating(false)} />}
       {editing != null && <ExerciseSheet id={editing} onClose={() => setEditing(null)} />}

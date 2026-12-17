@@ -19,6 +19,7 @@ import { LangPicker } from './components/LangPicker';
 import { t } from './i18n';
 import { applyTheme, watchSystem, type Accent, type Mode } from './theme';
 import { RestAlertSync } from './restAlert';
+import {readLiveSets} from './liveRest';
 
 const TABS: { id: string; label: string; icon: IconName }[] = [
   { id: 'workout', label: 'Workout', icon: 'workout' },
@@ -111,7 +112,7 @@ export default function App() {
   // Close a forgotten workout: on launch, when the app comes back to the front, and every minute.
   useEffect(() => {
     const check = () => {
-      void autoEndStaleWorkout();
+      void readLiveSets().then(()=>autoEndStaleWorkout());
       void checkForUpdate();
       void flushFeedback();
     };
@@ -126,29 +127,21 @@ export default function App() {
   }, []);
 
   const go = (id: string) => {
+    if(id!==tab && !window.dispatchEvent(new Event('change-myo-tab',{cancelable:true})))return;
     if (id === tab) main.current?.scrollTo({ top: 0, behavior: 'smooth' });
     setTab(id);
   };
 
   return (
     <div className="app">
-      <header className="topbar">
-        <button className="icon-btn" aria-label={t('Cardio')} onClick={() => setCardio(true)}>
-          <Icon name="run" size={23} />
-        </button>
-        <h1 key={tab} className="topbar-title">
-          {t(TABS[idx].label)}
-        </h1>
-        <button className="icon-btn" aria-label={t('Guide')} onClick={() => setGuide('guide')}>
-          <Icon name="book" size={21} />
-        </button>
-        <button className="icon-btn" aria-label={t('Settings')} onClick={() => setSettings(true)}>
-          <Icon name="settings" size={22} />
-        </button>
-      </header>
-      <main ref={main}>
+      <div className="mast"><div className="mast-inner">
+        <button className="brand" aria-label="MyoForge" onClick={()=>go("workout")}><svg width="36" height="27" viewBox="0 0 39 27" aria-hidden="true"><path fill="currentColor" d="M0 26 9.7 1h8l2.2 12.1L30 1h9l-9.6 25h-8L26 14.5 15.4 26l-2.6-12.1L8 26Z"/></svg><b>MYOFORGE</b></button>
+        <div className="tools"><button aria-label={t("Cardio")} title={t("Cardio")} onClick={()=>setCardio(true)}><Icon name="run" size={22}/><span>{t("Cardio")}</span></button><button aria-label={t("Guide")} title={t("Guide")} onClick={()=>setGuide("guide")}><Icon name="book" size={20}/></button><button aria-label={t("Settings")} title={t("Settings")} onClick={()=>setSettings(true)}><Icon name="gear" size={21}/></button></div>
+      </div></div>
+      <main ref={main} className={"page-"+tab}>
         <div key={tab} className="screen-anim">
           <ErrorBoundary>
+            {tab!=="body"&&<div className="page-title"><h1>{t(TABS[idx].label)}</h1></div>}
             {tab === 'workout' && <WorkoutScreen />}
             {tab === 'plans' && <PlansScreen />}
             {tab === 'progress' && <ProgressScreen />}

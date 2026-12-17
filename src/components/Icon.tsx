@@ -1,8 +1,21 @@
 const PATHS: Record<string, string> = {
+  gear: "M9.6 4.4 10.2 2h3.6l.6 2.4 2.1.9 2.1-1.3 2.5 2.6-1.2 2.1.8 2 2.3.5v3.4l-2.3.6-.9 2 1.3 2-2.5 2.4-2.1-1.2-2.1.8-.6 1.9h-3.6l-.6-1.9-2.1-.8-2.1 1.2-2.5-2.4 1.3-2-.9-2-2.3-.6v-3.4l2.3-.5.8-2-1.2-2.1L5.4 4l2.1 1.3z M15.5 12.5a3.5 3.5 0 1 1-7 0a3.5 3.5 0 1 1 7 0",
+  brush: "M9.1 14.9c-1.7-1.7-4-1.1-4.9.7C3.5 17.2 4.4 19 2 21c3.9.8 7.6-.2 8.1-3.5.1-1-.3-1.9-1-2.6ZM8.7 14 19 2.9c1.6-1.6 3.6.5 2.1 2.2L10 16M14 9l2 2",
+  cube:"m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10",
+  plane:"m12 3 10 5.7L12 14 2 8.7zM2 13l10 5.5L22 13M2 17l10 5.5L22 17",
+  undo:"M8 4l-6 6 6 6M2 10h12a7 7 0 0 1 7 7v2",
+  erase:"m3 12 10-10a2 2 0 0 1 2.8 0l6 6a2 2 0 0 1 0 2.8L12 21H8l-5-5a2.8 2.8 0 0 1 0-4ZM7.5 8 17 17M11 21h11",
+  expand:"M9 4H4v5m11-5h5v5m0 6v5h-5m-6 0H4v-5",
+  reset:"M4 11a8 8 0 1 1 2 7M4 4v7h7",
+  minus:"M5 12h14",
+  spin:"M8 10l3 3-3 3M11 13C5 13 2 12 2 9s4-5 10-5 10 2 10 5c0 2-2 3-4 4M12 4v4M12 17v4",
+  pulse:"M2 12h5l3-9 4 18 3-9h5",
+  bars:"M4 20v-6m5 6V9m6 11V4m5 16V7",
+  clock:"M12 3a9 9 0 1 0 9 9 9 9 0 0 0-9-9M12 7v5l3 2",
   workout: 'M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11',
   plans: 'M9 3.5h6v3H9zM8 5H5.5v15.5h13V5H16M8.5 11h7M8.5 14.5h7M8.5 18h4',
   progress: 'M3.5 20.5h17M5.5 16l4-5 3.5 3 5.5-7.5M15 6.5h3.5V10',
-  body: 'M12 2.8a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4zM6 9.5l6-1 6 1M9 9l.5 6-1 6.5M15 9l-.5 6 1 6.5M10 15h4',
+  body: 'M9 3a3 3 0 1 0 6 0M9 3l-6 3 1 6 3.5.5 1 8.5h7l1-8.5L20 12l1-6-6-3M7.5 12.5l-.7-4m9.7 4 .7-4M8 11l4 1 4-1M12 12v4',
   history: 'M4 5.5h16v15H4zM4 10h16M8.5 3v5M15.5 3v5M8 14h2M12 14h2M16 14h0M8 17.5h2M12 17.5h2',
   settings:
     'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8',
@@ -34,7 +47,7 @@ export type IconName = keyof typeof PATHS;
 
 export function Icon({ name, size = 22, className, filled }: { name: IconName; size?: number; className?: string; filled?: boolean }) {
   return (
-    <svg className={`icon-svg ${className ?? ''}`} width={size} height={size} viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg className={`icon-svg ${className ?? ''}`} width={size} height={size} viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={PATHS[name]} />
     </svg>
   );

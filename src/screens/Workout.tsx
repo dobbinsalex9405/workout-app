@@ -18,7 +18,8 @@ import { BUILD, PLATFORM, STORE, openUpdate, type UpdateInfo } from '../update';
 import { ExerciseSheet } from '../components/ExerciseSheet';
 import { Icon } from '../components/Icon';
 import { planName } from '../components/PlanToggles';
-import { t } from '../i18n';
+import { t, locale } from '../i18n';
+import { MiniBody } from '../components/BodyMap';
 
 const TYPE_LABEL: Record<SetType, string> = { normal: t('Set'), warmup: t('Warm'), drop: t('Drop'), myo: t('Myo'), failure: t('Fail') };
 /** RIR chip: blank → 0 → 1 → 2 → 3 → 4+ → blank. */
@@ -138,6 +139,7 @@ function UpdateBanner() {
 function Idle() {
   const plans = useLiveQuery(() => db.plans.orderBy('createdAt').toArray(), []) ?? [];
   const names = useLiveQuery(async () => new Map((await db.exercises.toArray()).map((e) => [e.id!, e.name])), []);
+  const muscles = useLiveQuery(async()=>new Map((await db.exercises.toArray()).map(e=>[e.id!,e.primary])),[]);
   const hasHistory = useLiveQuery(async () => (await db.workouts.count()) > 0, []);
 
   return (
@@ -146,8 +148,8 @@ function Idle() {
       <CloudRestoreOffer />
       <AutoEndedNote />
       <section className="card hero">
-        <div className="hero-glow" />
-        <span className="label">{t('Ready')}</span>
+        <div className="weights" />
+        <span className="label">{new Date().toLocaleDateString(locale,{weekday:'long',month:'short',day:'numeric'})}</span>
         <h2 className="hero-title">{t('Start a session')}</h2>
         <button className="btn primary big" onClick={() => startWorkout()}>
           <Icon name="plus" size={20} /> {t('Empty workout')}
@@ -165,6 +167,7 @@ function Idle() {
       {plans.length === 0 && <div className="empty card">{t('Make plans in the Plans tab to start them in one tap.')}</div>}
       {plans.map((p) => (
         <button key={p.id} className="card plan-quick" onClick={() => startWorkout({ plan: p })}>
+          <MiniBody muscles={p.exerciseIds.flatMap(id=>muscles?.get(id)??[])} />
           <div className="grow">
             <b className="ellipsis">{planName(p.name)}</b>
             <small className="muted ellipsis">{p.exerciseIds.map((id) => names?.get(id)).filter(Boolean).map((n) => t(n!)).join(' · ') || t('No exercises yet')}</small>
@@ -317,7 +320,7 @@ function ExerciseCard({ workout, exId, unit }: { workout: Workout; exId: number;
     // Body-weight exercises: the box is added weight (negative = assisted); the set stores the total.
     const added = fromDisplay(w, unit);
     const kg = isBW ? bwKg! + added : added;
-    if (kg < 0) return;
+    if (!Number.isFinite(kg) || !Number.isFinite(reps) || kg < 0 || (isBW && kg===0)) return;
     const bw = isBW ? bwKg : undefined;
     if (head) {
       // Another drop or mini-set: hangs off the first set, never a PR.
@@ -437,7 +440,7 @@ function ExerciseCard({ workout, exId, unit }: { workout: Workout; exId: number;
       )}
 
       {isBW && bwKg == null && <BodyWeightPrompt unit={unit} />}
-      {!head && <FatigueHint all={all} today={sets} draftW={draft.w} draftR={draft.r} unit={unit} bwKg={isBW ? bwKg : undefined} />}
+      {!head && draft.t !== 'warmup' && <FatigueHint all={all} today={sets} draftW={draft.w} hintW={hintW} draftR={draft.r} unit={unit} bwKg={isBW ? bwKg : undefined} />}
 
       {head && (
         <div className={`chain-bar ${head.type}`}>

@@ -108,6 +108,7 @@ function CreateExercise({ initialName, initialGroup, onClose, onCreated }: { ini
 function EditExercise({ id, onClose }: { id: number; onClose: () => void }) {
   const ex = useLiveQuery(() => db.exercises.get(id), [id]);
   const [name, setName] = useState<string | null>(null);
+  const [pending,setPending] = useState<MuscleSplit|null>(null);
   if (!ex) return null;
   const save = (patch: Partial<Exercise>) => db.exercises.update(id, patch);
 
@@ -146,7 +147,10 @@ function EditExercise({ id, onClose }: { id: number; onClose: () => void }) {
       <LoadChips bodyweight={ex.load === 'bodyweight'} onChange={(bw) => bw !== (ex.load === 'bodyweight') && setExerciseLoad(id, bw)} />
 
       <label className="form-label">{t('Muscles worked')}</label>
-      <MuscleEditor value={{ primary: ex.primary, secondary: ex.secondary }} onChange={(v) => save(v)} />
+      <MuscleEditor value={pending??{ primary: ex.primary, secondary: ex.secondary }} onChange={(v) => {
+         setPending(v);
+         if(v.primary.length)void save(v);
+      }} />
 
       <button className="btn link danger" onClick={del}>
         <Icon name="trash" size={16} /> {t('Delete exercise')}

@@ -278,7 +278,8 @@ export function muscleStats(sets: SetEntry[], exMap: Map<number, Exercise>, now:
       const tauH = (RECOVERY_HOURS[MUSCLES[m].size] + extra) / Math.LN10;
       const remaining = w * Math.exp(-age / HOUR / tauH);
       load[m] += remaining;
-      if (remaining > 0.01) parts[m].push({ remaining, tauH });
+      // Readiness must start from exactly the same load as the meter.
+      parts[m].push({ remaining, tauH });
       if (age <= rangeMs) {
         o.setsInRange += w;
         contrib[m].set(s.exerciseId, (contrib[m].get(s.exerciseId) ?? 0) + w);
@@ -302,6 +303,7 @@ export function muscleStats(sets: SetEntry[], exMap: Map<number, Exercise>, now:
       while (h < 240 && at(h) > readyLoad) h++;
       o.readyInHours = h;
     }
+    o.setsInRange = Math.round(o.setsInRange * 1000) / 1000;
     o.perWeek = o.setsInRange / (rangeDays / 7);
     o.sessions7 = week[m].size;
     o.top = [...contrib[m].entries()].map(([exerciseId, sets]) => ({ exerciseId, sets })).sort((a, b) => b.sets - a.sets).slice(0, 4);

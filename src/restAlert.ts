@@ -5,6 +5,9 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { db } from './db';
 import { useLocal } from './store';
 import { t } from './i18n';
+import {listenLive,refreshLive} from './liveRest';
+import type { Unit } from './types';
+let activityQueue=Promise.resolve()
 
 /**
  * Rest-timer alert for a locked or backgrounded phone.
@@ -47,6 +50,7 @@ async function apply(endAt: number | null) {
   let perm = await LocalNotifications.checkPermissions();
   if (perm.display === 'prompt' || perm.display === 'prompt-with-rationale') perm = await LocalNotifications.requestPermissions();
   if (perm.display !== 'granted') return;
+  if (endAt <= Date.now()+1000) return;
   await LocalNotifications.schedule({
     notifications: [
       {
@@ -73,6 +77,9 @@ export function RestAlertSync() {
   const [total] = useLocal('rest.seconds', 180);
   const [hiddenFor] = useLocal('rest.hiddenFor', 0);
   const [enabled] = useLocal('rest.alert', true);
+  const [live] = useLocal('rest.live',false)
+  const [unit] = useLocal<Unit>('unit','lb')
+  useEffect(listenLive,[])
   // Last logged set of the running workout (0 when no workout is running).
   const lastTs =
     useLiveQuery(async () => {
@@ -84,5 +91,13 @@ export function RestAlertSync() {
     if (lastTs < 0) return; // still loading: leave whatever is scheduled alone
     syncRestAlert(restEnd({ lastTs, total, hiddenFor, enabled, now: Date.now() }));
   }, [lastTs, total, hiddenFor, enabled]);
+  useEffect(()=>{
+    if(lastTs<0)return
+    const sync=()=>{activityQueue=activityQueue.then(()=>refreshLive(enabled&&live,total,hiddenFor,unit)).catch(e=>console.warn('Live activity',e))}
+    const resume=()=>{if(!document.hidden){sync();syncRestAlert(restEnd({lastTs,total,hiddenFor,enabled,now:Date.now()}))}}
+    sync()
+    document.addEventListener('visibilitychange',resume)
+    return ()=>document.removeEventListener('visibilitychange',resume)
+  },[lastTs,total,hiddenFor,enabled,unit,live])
   return null;
 }

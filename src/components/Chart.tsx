@@ -48,9 +48,10 @@ export function Chart({ title, points, kind = 'line', color = 'var(--accent)', f
           : P.l + ((points[i].x - t0) / (t1 - t0)) * iw;
     const yAt = (v: number) => P.t + ih - ((v - lo) / (hi - lo || 1)) * ih;
 
-    const nearest = (clientX: number, el: SVGSVGElement) => {
-      const r = el.getBoundingClientRect();
-      const x = ((clientX - r.left) / r.width) * W;
+    const nearest = (clientX: number, clientY: number, el: SVGSVGElement) => {
+      const transform = el.getScreenCTM();
+      if (!transform) return idx;
+      const x = new DOMPoint(clientX, clientY).matrixTransform(transform.inverse()).x;
       let best = 0;
       let bd = Infinity;
       for (let i = 0; i < n; i++) {
@@ -72,8 +73,8 @@ export function Chart({ title, points, kind = 'line', color = 'var(--accent)', f
       <svg
         viewBox={`0 0 ${W} ${H}`}
         className="chart-svg"
-        onPointerDown={(e) => setSel(nearest(e.clientX, e.currentTarget))}
-        onPointerMove={(e) => e.buttons && setSel(nearest(e.clientX, e.currentTarget))}
+        onPointerDown={(e) => setSel(nearest(e.clientX, e.clientY, e.currentTarget))}
+        onPointerMove={(e) => e.buttons && setSel(nearest(e.clientX, e.clientY, e.currentTarget))}
       >
         <defs>
           <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">

@@ -99,6 +99,7 @@ export function CloudBackupStatus() {
 
 /** Settings card: alert when rest is over, even with the phone locked. */
 export function RestAlertSetting() {
+  const [live,setLive]=useLocal('rest.live',false)
   const [enabled, setEnabled] = useLocal('rest.alert', true);
   const [perm, setPerm] = useState<string>('');
   useEffect(() => {
@@ -117,6 +118,7 @@ export function RestAlertSetting() {
         </button>
       </div>
       <small className="muted">{perm === 'denied' && enabled ? t('Notifications are off for MyoForge. Turn them on in your phone settings to get the alert.') : t('A notification when rest is over, even with the phone locked or the app closed.')}</small>
+      {enabled&&/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&<button role="switch" aria-checked={live} className={'toggle-row '+(live?'on':'')} onClick={()=>setLive(!live)}><span className="grow">{t('Live Activities')}<small>{t('Weight')} · {t('reps')} · {t('Rest')}</small></span>{t(live?'On':'Off')}</button>}
     </section>
   );
 }

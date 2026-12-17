@@ -101,7 +101,7 @@ export const rirOf = (s: SetEntry): number | undefined => (s.rir != null ? s.rir
 export const effReps = (s: SetEntry) => s.reps + (rirOf(s) ?? 0);
 
 /** Turn one exercise's sets into usable "set → next set" examples. */
-export function extractTransitions(sets: SetEntry[]): Transition[] {
+export function extractTransitions(sets: SetEntry[], replay = false): Transition[] {
   const byWorkout = new Map<number, SetEntry[]>();
   for (const s of sets) {
     const list = byWorkout.get(s.workoutId) ?? [];
@@ -126,12 +126,14 @@ export function extractTransitions(sets: SetEntry[]): Transition[] {
       if (restS > FATIGUE.maxRestS || restS < 15) continue;
       const ra = effReps(a);
       const rb = effReps(b);
-      if (ra > FATIGUE.maxReps + 3 || rb > FATIGUE.maxReps + 3 || a.reps > FATIGUE.maxReps || b.reps > FATIGUE.maxReps) continue;
-      if (Math.abs(b.weight / a.weight - 1) > FATIGUE.maxWeightChange) continue;
+      if (ra > FATIGUE.maxReps + 3 || a.reps > FATIGUE.maxReps) continue;
+      if (!replay && (rb > FATIGUE.maxReps + 3 || b.reps > FATIGUE.maxReps)) continue;
+      if (Math.abs(b.weight / a.weight - 1) > FATIGUE.maxWeightChange + 1e-9) continue;
       const loss = 1 - capacity(b.weight, rb) / capacity(a.weight, ra);
       const sameWeight = Math.abs(b.weight / a.weight - 1) < 0.01;
       // More reps on the later set means the first one was well short of failure: no signal.
-      if (loss < -0.02 || loss > FATIGUE.maxLoss) continue;
+      // Excluding extreme outcomes when fitting must not hide them in evaluation.
+      if (!replay && (loss < -0.02 || loss > FATIGUE.maxLoss)) continue;
       out.push({
         workoutId,
         ts: b.ts,
@@ -200,7 +202,8 @@ export function fatigueProfile(sets: SetEntry[]): FatigueProfile {
   const ts = extractTransitions(sets);
   const sessions = [...new Set(ts.map((t) => t.workoutId))];
   const backtest: number[] = [];
-  for (const t of ts) {
+  const replay = extractTransitions(sets, true);
+  for (const t of replay) {
     const earlier = ts.filter((x) => x.workoutId !== t.workoutId && x.ts < t.ts);
     if (earlier.length < 4) continue;
     const { scale } = fitScale(earlier);
@@ -227,8 +230,8 @@ export function fatigueProfile(sets: SetEntry[]): FatigueProfile {
 
 /** Range shown to the user: the prediction ± the 80% replay error, never tighter than ±1 rep. */
 export function predictionRange(p: FatigueProfile, reps: number) {
-  const pad = Math.max(1, Math.round(p.p80 ?? 1));
-  const mid = Math.round(reps);
+  const pad = Math.max(1, Math.ceil(p.p80 ?? 1));
+  const mid = Math.max(0, Math.round(reps));
   return { reps: mid, lo: Math.max(0, mid - pad), hi: mid + pad };
 }
 
