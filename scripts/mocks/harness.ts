@@ -1,6 +1,7 @@
 // Runs inside the browser for scripts/test-cloud.mjs.
-import { db } from '../../src/db';
-import { backupNow, declineRestore, fingerprint, mayOverwrite, offerRestore, restoreFromCloud, type CloudState } from '../../src/cloudBackup';
+import { chooseUsage, featureUsed, sendUsageIfDue } from '../../src/usage';
+import { db, exportJSON } from '../../src/db';
+import { startCloudBackup, declineRestore, offerRestore, restoreFromCloud, type CloudState } from '../../src/cloudBackup';
 import { restEnd, syncRestAlert } from '../../src/restAlert';
 import { notif } from './local-notifications';
 
@@ -48,11 +49,6 @@ async function freshPhone() {
 (window as unknown as { runTests: () => Promise<unknown> }).runTests = async () => {
   try {
     // ---------- pure rules ----------
-    check('empty phone never overwrites a backup', !mayOverwrite({ linked: true, localWorkouts: 0, cloudWorkouts: null }));
-    check('first backup with nothing in iCloud is allowed', mayOverwrite({ linked: false, localWorkouts: 2, cloudWorkouts: null }));
-    check('unlinked phone with fewer workouts may not overwrite', !mayOverwrite({ linked: false, localWorkouts: 1, cloudWorkouts: 30 }));
-    check('linked phone may overwrite', mayOverwrite({ linked: true, localWorkouts: 1, cloudWorkouts: 30 }));
-    check('fingerprint changes with content', fingerprint('{"a":1}') !== fingerprint('{"a":2}'));
     check('rest end: alert scheduled in the future', restEnd({ lastTs: 1000, total: 180, hiddenFor: 0, enabled: true, now: 2000 }) === 181000);
     check('rest end: none when hidden', restEnd({ lastTs: 1000, total: 180, hiddenFor: 1000, enabled: true, now: 2000 }) === null);
     check('rest end: none when turned off', restEnd({ lastTs: 1000, total: 180, hiddenFor: 0, enabled: false, now: 2000 }) === null);
@@ -62,57 +58,60 @@ async function freshPhone() {
     // ---------- backup flow ----------
     await db.open();
     await freshPhone();
-    await backupNow();
-    check('empty phone does not write a backup', cloud.writes === 0 && cloud.slot === null);
 
     await addWorkout('A', Date.now() - 86400_000 * 3);
     await addWorkout('B', Date.now() - 86400_000 * 2);
-    await backupNow();
-    check('first backup is written', cloud.writes === 1 && cloud.slot?.workouts === 2, JSON.stringify({ w: cloud.writes, n: cloud.slot?.workouts }));
-    check('saved time is shown in Settings', !!state().savedAt);
-
-    await backupNow();
-    check('unchanged data is not written again', cloud.writes === 1, `writes=${cloud.writes}`);
-
-    await addWorkout('C', Date.now() - 86400_000);
-    await backupNow();
-    check('new workout is backed up', cloud.writes === 2 && cloud.slot?.workouts === 3);
-    const saved = cloud.slot!.data;
-
-    // Reinstall / new phone: empty, then the user logs one workout before seeing the offer.
+    const saved = await exportJSON();
+    cloud.slot={workouts:2,at:Date.now(),data:saved};
     await freshPhone();
+    startCloudBackup();
     await offerRestore();
-    check('reinstall: restore is offered', state().offer?.workouts === 3, JSON.stringify(state()));
-    await addWorkout('New phone', Date.now());
-    await backupNow();
-    check('reinstall: 1 workout does NOT overwrite the 3-workout backup', cloud.writes === 2 && cloud.slot!.data === saved, `writes=${cloud.writes}`);
-
+    check('prior backup available',state().offer?.workouts===2);
     await restoreFromCloud();
-    const names = (await db.workouts.toArray()).map((w) => w.name).sort().join(',');
-    check('restore brings back all workouts', names === 'A,B,C', names);
-    check('offer is cleared after restore', !state().offer);
-    await backupNow();
-    check('right after restore nothing is re-uploaded', cloud.writes === 2, `writes=${cloud.writes}`);
-
-    // Second scenario: the user chooses to keep the phone's data.
+    check('old workouts restored',await db.workouts.count()===2);
+    check('restore clears offer',!state().offer);
     await freshPhone();
-    await addWorkout('Only here', Date.now());
     await offerRestore();
-    check('second phone: offer shown', state().offer?.workouts === 3);
     declineRestore();
-    await sleep(50);
-    await backupNow();
-    check('keeping this phone\'s data replaces the backup', cloud.slot?.workouts === 1 && cloud.writes === 3, JSON.stringify({ w: cloud.writes, n: cloud.slot?.workouts }));
-
-    // Too big for iCloud.
-    cloud.limit = 10;
-    await addWorkout('D', Date.now());
-    await backupNow();
-    check('too-big backup reports an error instead of failing silently', state().error === 'too-large', JSON.stringify(state()));
-    cloud.limit = Infinity;
-    await backupNow();
-    check('error clears on the next good backup', !state().error && cloud.slot?.workouts === 2);
-
+    await addWorkout('Local',Date.now());
+    document.dispatchEvent(new Event('visibilitychange'));
+    await sleep(80);
+    check('decline preserves cloud copy',cloud.slot.data===saved && !state().offer);
+    check('no iCloud uploads',cloud.writes===0);
+    const realFetch=window.fetch;
+    const reports:any[]=[];
+    const key='usage.v1.summary';
+    const due=()=>{const r=JSON.parse(localStorage.getItem(key)!);r.due=0;localStorage.setItem(key,JSON.stringify(r));};
+    let abort:AbortSignal|undefined;
+    let attempt=0;
+    window.fetch=async (_,o)=>{
+      reports.push(JSON.parse(o?.body as string));
+      attempt++;
+      if(attempt===1)throw Error('offline');
+      if(attempt===3)abort=o?.signal??undefined;
+      return new Response('{"ok":true}',{status:200});
+    };
+    featureUsed('paint');await sendUsageIfDue();
+    check('no collection before consent',!localStorage.getItem(key)&&reports.length===0);
+    chooseUsage(false);featureUsed('body');await sendUsageIfDue();
+    check('decline prevents collection',!localStorage.getItem(key)&&reports.length===0);
+    chooseUsage(true);featureUsed('body');featureUsed('paint');featureUsed('paint');featureUsed('secret notes');
+    await sendUsageIfDue();
+    check('usage batched',reports.length===0);
+    due();await sendUsageIfDue();
+    check('counts allowlist',reports[0].text==='Feature counts v1 {"body":1,"paint":2}');
+    check('report contains only necessary fields',Object.keys(reports[0]).sort().join(',')==='build,category,id,platform,text');
+    featureUsed('history');due();await sendUsageIfDue();
+    check('offline retry uses same random key',reports[0].id===reports[1].id);
+    check('new activity retained during retry',JSON.parse(localStorage.getItem(key)!).counts.history===1);
+    await sendUsageIfDue();check('day limit',reports.length===2);
+    due();const flushing=sendUsageIfDue();chooseUsage(false);await flushing;
+    check('rotating report key',reports[1].id!==reports[2].id);
+    check('withdrawal cancels active request',abort?.aborted===true);
+    featureUsed('paint');await sendUsageIfDue();
+    check('withdrawal erases queue and stops collection',!localStorage.getItem(key)&&reports.length===3);
+    check('feedback outbox isolated',!localStorage.getItem('feedback.outbox'));
+    window.fetch=realFetch;
     // ---------- rest alert ----------
     const end1 = Date.now() + 180_000;
     syncRestAlert(end1);

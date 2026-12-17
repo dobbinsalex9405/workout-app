@@ -41,7 +41,7 @@ MADE FOR YOU
 • 13 languages
 
 PRIVATE BY DESIGN
-No account or tracking. Your log lives on your device. On supported iPhones and iPads, MyoForge can save a copy in your own iCloud. You can export a backup anytime.
+No account or tracking. Your log lives on your device. Feature counts are shared only with your permission. You can export a backup anytime.
 
 **What's New (1.1 draft)**
 
@@ -81,7 +81,7 @@ HECHA PARA TI
 • 13 idiomas
 
 PRIVADA POR DISEÑO
-Los registros se guardan en el dispositivo y se pueden copiar automáticamente a tu iCloud. Sin registro, sin rastreo. Exporta una copia cuando quieras.
+Los registros se guardan en el dispositivo. Solo se comparten estadísticas de uso con tu permiso. Sin registro, sin rastreo. Exporta una copia cuando quieras.
 
 **Novedades (1.1)**
 

@@ -215,7 +215,7 @@ jobs:
                 bundleIdentifier: "com.workoutapp.app",
                 developerName: "MyoForge",
                 subtitle: "On-device workout tracker",
-                localizedDescription: "Log lifts, track PRs and stalls, see fatigue and volume on a muscle map. All data stays on your phone.",
+                localizedDescription: "Log lifts, track PRs and stalls, see fatigue and volume on a muscle map. Training logs stay on your phone. Sharing feature counts is optional.",
                 iconURL: ($site + "/icon.png"),
                 tintColor: "#2F7BFF",
                 category: "lifestyle",

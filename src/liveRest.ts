@@ -15,7 +15,7 @@ const native=registerPlugin<{
 const supported=()=>Capacitor.getPlatform()==='ios'&&Capacitor.isPluginAvailable('RestActivity')
 let queue=Promise.resolve()
 export function readLiveSets(){
- if (!supported())return Promise.resolve()
+ if (!supported() || (localStorage.getItem('experiment.liveRest')!=='true' && !localStorage.getItem('live.wasActive')))return Promise.resolve()
  queue=queue.then(async()=>{
   for (const r of (await native.pending()).rows){
    const added=await db.transaction('rw',db.workouts,db.sets,db.exercises,async()=>{

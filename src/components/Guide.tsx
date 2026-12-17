@@ -34,7 +34,7 @@ const GUIDE: Page[] = [
     body: (
       <>
         <P k="A workout tracker built on exercise science. It logs your lifts, shows what each muscle has done, and learns how you train." />
-        <P k={cloudSupported()?'Your data lives on this phone and is copied to your iCloud automatically. Settings → Export backup makes an extra copy.':'Your data lives only on this phone. Use Settings → Export backup now and then.'} />
+        <P k={'Your data lives only on this phone. Use Settings → Export backup now and then.'} />
       </>
     ),
   },
@@ -144,7 +144,7 @@ const GUIDE: Page[] = [
     body: (
       <L
         items={[
-          cloudSupported() ? 'Your data lives on this phone and is copied to your iCloud automatically. Settings → Export backup makes an extra copy.' : 'Your data lives only on this phone. Use Settings → Export backup now and then.',
+          'Your data lives only on this phone. Use Settings → Export backup now and then.',
           'Settings → **Feedback** sends bugs and ideas straight to the developer.',
           // The App Store build has no update banner: the App Store updates it.
           ...(STORE ? [] : ['Updates show up as a banner on the Workout tab. Your data carries over.']),
@@ -162,7 +162,7 @@ const WHATS_NEW: Page = {
   title: "What's new",
   body: (
     <L
-      items={['Body map','Paint muscles','Trainer','Superset','Substitute',...(cloudSupported()?['Live Activities']:[])]}
+      items={['Body map','Paint muscles','Trainer','Superset','Substitute',...(cloudSupported()?['Experimental features','Live Activities']:[])]}
     />
   ),
 };

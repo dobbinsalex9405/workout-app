@@ -77,9 +77,9 @@ export function RestAlertSync() {
   const [total] = useLocal('rest.seconds', 180);
   const [hiddenFor] = useLocal('rest.hiddenFor', 0);
   const [enabled] = useLocal('rest.alert', true);
-  const [live] = useLocal('rest.live',false)
+  const [live] = useLocal('experiment.liveRest',false)
   const [unit] = useLocal<Unit>('unit','lb')
-  useEffect(listenLive,[])
+  useEffect(()=>live ? listenLive() : undefined,[live])
   // Last logged set of the running workout (0 when no workout is running).
   const lastTs =
     useLiveQuery(async () => {
@@ -93,7 +93,12 @@ export function RestAlertSync() {
   }, [lastTs, total, hiddenFor, enabled]);
   useEffect(()=>{
     if(lastTs<0)return
-    const sync=()=>{activityQueue=activityQueue.then(()=>refreshLive(enabled&&live,total,hiddenFor,unit)).catch(e=>console.warn('Live activity',e))}
+    if (!live && !localStorage.getItem('live.wasActive')) return
+    if (live) localStorage.setItem('live.wasActive','1')
+    const sync=()=>{activityQueue=activityQueue.then(async()=>{
+      await refreshLive(enabled&&live,total,hiddenFor,unit)
+      if (!live) localStorage.removeItem('live.wasActive')
+    }).catch(e=>console.warn('Live activity',e))}
     const resume=()=>{if(!document.hidden){sync();syncRestAlert(restEnd({lastTs,total,hiddenFor,enabled,now:Date.now()}))}}
     sync()
     document.addEventListener('visibilitychange',resume)

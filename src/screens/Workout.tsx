@@ -10,7 +10,6 @@ import { SetTypeSheet } from '../components/SetTypeSheet';
 import { FatigueHint } from '../components/FatigueHint';
 import { RestTimer } from '../components/RestTimer';
 import { CloudRestoreOffer } from '../components/CloudBackup';
-import { backupNow } from '../cloudBackup';
 import { MUSCLES, WARMUP_DEFAULT_PCT } from '../science';
 import type { Plan, SetEntry, SetType, Unit, Workout } from '../types';
 import { ExercisePicker } from '../components/ExercisePicker';
@@ -215,7 +214,7 @@ function Active({ workout, unit }: { workout: Workout; unit: Unit }) {
     }
     localStorage.removeItem('pair.'+workout.id);
     await db.workouts.update(workout.id!, { endedAt: Date.now() });
-    void backupNow();
+
   };
 
   const discard = async () => {

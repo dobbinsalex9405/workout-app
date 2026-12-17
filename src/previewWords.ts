@@ -1,5 +1,11 @@
 export const previewWords:Record<string,Record<string,string>> = {
   "es": {
+    "Experimental features": "Funciones experimentales",
+    "Lock Screen countdown on iOS 16.2+. On iOS 17+, authenticate to adjust and log normal weighted sets. Exercise, weight and reps may be visible while locked. Requires rest alerts.": "Cuenta atrás en la pantalla bloqueada desde iOS 16.2. Desde iOS 17, autentícate para ajustar y registrar series normales con peso. El ejercicio, peso y repeticiones pueden verse con el teléfono bloqueado. Requiere alertas de descanso.",
+    "Automatic iCloud saves are paused. Use Export backup to keep a current copy. Older backups are still available to restore.": "Las copias automáticas de iCloud están en pausa. Exporta una copia para mantenerla al día. Puedes restaurar copias anteriores.",
+    "Erase data on this device": "Borrar datos de este dispositivo",
+    "Erase all local logs, including cardio, body weight, plans, exercises and settings? Exported files and previous iCloud copies stay intact. This cannot be undone.": "¿Borrar todos los datos locales, incluido cardio, peso, planes, ejercicios y ajustes? Se conservan archivos exportados y copias anteriores de iCloud. No se puede deshacer.",
+    "Tap the animation to skip it.": "Toca la animación para omitirla.",
     "Zoom in": "Acercar",
     "Zoom out": "Alejar",
     "Reset view": "Restablecer vista",

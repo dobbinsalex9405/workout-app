@@ -1,6 +1,6 @@
 import {TrainerSettings} from '../components/Trainer';
 import { useEffect, useRef, useState } from 'react';
-import { db, exportJSON, importJSON, initDB } from '../db';
+import { db, exportJSON, importJSON } from '../db';
 import { setLocal, useLocal } from '../store';
 import { ACCENTS, type Accent, type Mode } from '../theme';
 import { REFERENCES, WARMUP_DEFAULT_PCT } from '../science';
@@ -9,7 +9,8 @@ import { Icon } from '../components/Icon';
 import { BUILD, PLATFORM, STORE, canUpdate, checkForUpdate, openUpdate } from '../update';
 import { sendFeedback, type FeedbackCategory } from '../feedback';
 import { lang, langsPhoneFirst, setLang, t, type Lang } from '../i18n';
-import { cloudSupported } from '../cloudBackup';
+import { Usage } from '../components/Usage';
+import { chooseUsage } from '../usage';
 import { CloudBackupStatus, RestAlertSetting } from '../components/CloudBackup';
 
 export function SettingsScreen({ onClose }: { onClose: () => void }) {
@@ -59,9 +60,11 @@ export function SettingsScreen({ onClose }: { onClose: () => void }) {
   };
 
   const wipe = async () => {
-    if (!confirm(t('Delete ALL workouts, plans and custom exercises? This cannot be undone.'))) return;
-    await Promise.all([db.sets.clear(), db.workouts.clear(), db.exercises.clear(), db.plans.clear()]);
-    await initDB();
+    if (!confirm(t('Erase all local logs, including cardio, body weight, plans, exercises and settings? Exported files and previous iCloud copies stay intact. This cannot be undone.'))) return;
+    await db.transaction('rw', db.tables, async () => {
+      await Promise.all(db.tables.map(table => table.clear()));
+    });
+    chooseUsage(false);
     localStorage.clear();
     location.reload();
   };
@@ -127,6 +130,7 @@ export function SettingsScreen({ onClose }: { onClose: () => void }) {
           </section>
 
           <TrainerSettings />
+          <Usage />
           <RestAlertSetting />
 
           <section className="card">
@@ -149,12 +153,12 @@ export function SettingsScreen({ onClose }: { onClose: () => void }) {
                 {t('Off')}
               </button>
             </div>
-            <small className="muted">{t('The hammer-and-anvil intro when the app opens. Tap it to skip anytime.')}</small>
+            <small className="muted">{t('Tap the animation to skip it.')}</small>
           </section>
 
           <section className="card">
             <span className="label">{t('Your data')}</span>
-            <p className="muted sm">{cloudSupported() ? t('Your workouts live on this phone, with an automatic copy in your iCloud.') : t("Everything lives on this device only. Back up regularly, since it's your only copy.")}</p>
+            <p className="muted sm">{t('Your data lives only on this phone. Use Settings → Export backup now and then.')}</p>
             <CloudBackupStatus />
             <button className="btn secondary big" onClick={backup}>
               {t('Export backup')}
@@ -193,7 +197,7 @@ export function SettingsScreen({ onClose }: { onClose: () => void }) {
           <section className="card">
             <span className="label">{t('Danger zone')}</span>
             <button className="btn link danger" onClick={wipe}>
-              {t('Erase everything')}
+              {t('Erase data on this device')}
             </button>
           </section>
         </div>

@@ -1,3 +1,4 @@
+import { featureUsed } from '../usage';
 import {useState} from 'react'
 import {useLiveQuery} from 'dexie-react-hooks'
 import {db} from '../db'
@@ -51,7 +52,7 @@ export function Coach({plans,start}:{plans:Plan[],start:(p:Plan)=>void}){
   <span className="label">{t('Trainer')} · {t('21 days')}</span><b>{t(p.name)}</b>
   <small className="muted">{missed.length?t('No direct sets')+' · '+missed.map(m=>t(MUSCLES[m].name)).join(', '):t('Longest since last plan session')}</small>
   <div className="row-gap"><button className="btn ghost sm" onClick={()=>setOpen(true)}>{t('Exercises')}</button>
-   {mode==='adaptive'&&<button className="btn ghost sm" onClick={()=>start(p)}>{t('Start this plan')}</button>}
+   {mode==='adaptive'&&<button className="btn ghost sm" onClick={()=>{featureUsed('trainerPlan');start(p)}}>{t('Start this plan')}</button>}
   </div></div>
   <button className="icon-btn" aria-label={t('Dismiss')} onClick={()=>setDismiss(Date.now()+DAY)}><Icon name="close" size={17}/></button>
   {open&&<Sheet title={t(p.name)} onClose={()=>setOpen(false)}>{p.exerciseIds.map(id=><div className="lib-row" key={id}>{t(ex.get(id)?.name??'')}</div>)}</Sheet>}
@@ -72,7 +73,7 @@ export function StepUp({sets,exercise,unit,apply}:{sets:SetEntry[],exercise:Exer
  const w=fmtW(a.weight,unit)
  return <div className="next-rep"><div><span className="label">{t('Trainer')}</span><b>{w} {unit} × {a.reps+1}</b>
  <small>{t('3 sessions')} · {w} {unit} × {a.reps} · RIR ≥ 2</small></div>
- {mode==='adaptive'&&<button className="btn secondary" onClick={()=>apply(w,String(a.reps+1))}>{t('Apply')}</button>}</div>
+ {mode==='adaptive'&&<button className="btn secondary" onClick={()=>{featureUsed('trainerApply');apply(w,String(a.reps+1))}}>{t('Apply')}</button>}</div>
 }
 export type Pairs=Record<number,number>
 export function Options({workout,id,pairs,setPairs,used,close}:{workout:Workout,id:number,pairs:Pairs,setPairs:(p:Pairs)=>void,used:boolean,close:()=>void}){
@@ -92,6 +93,7 @@ export function Options({workout,id,pairs,setPairs,used,close}:{workout:Workout,
     if(pairs[id]&&!used){const copy={...pairs};delete copy[id];delete copy[pairs[id]];setPairs(copy)}
     setLocal('workout.focus',next)
    }
+   featureUsed(action)
    close()
  }
  return <Sheet title={t(base?.name??'Exercise')} onClose={close}>

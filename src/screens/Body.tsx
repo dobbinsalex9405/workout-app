@@ -1,3 +1,4 @@
+import { featureUsed } from '../usage';
 import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db';
@@ -78,11 +79,11 @@ export function BodyScreen() {
         <button aria-pressed={isFatigue} onClick={()=>setMode('fatigue')}><Icon name="pulse" size={18}/>{t('Fatigue')}</button>
         <button aria-pressed={!isFatigue} onClick={()=>setMode('volume')}><Icon name="bars" size={17}/>{t('Volume')}</button>
       </div>
-      <button className="btn primary paint-action" onClick={()=>{setPaint(true);setSel(null);setHover(null)}}><Icon name="brush" size={19}/>{t('Paint muscles')}</button>
+      <button className="btn primary paint-action" onClick={()=>{featureUsed('paint');setPaint(true);setSel(null);setHover(null)}}><Icon name="brush" size={19}/>{t('Paint muscles')}</button>
     </div>
     <div className={"atlas-grid "+(timeOpen?"with-time":"")}>
      <div className="studio"><BodyMap aim={aim} values={values} selected={sel} onHover={setHover} describe={val} onSelect={m=>{setHover(null);setSel(m===sel?null:m)}}/>
-     <button className="history-toggle" aria-label={t("History")} aria-pressed={timeOpen} onClick={()=>{setTimeOpen(!timeOpen);setDays(0)}}><Icon name="history" size={18}/>{days?new Date(Date.now()-days*DAY).toLocaleDateString(locale,{month:"short",day:"numeric"}):t("Today")}</button>
+     <button className="history-toggle" aria-label={t("History")} aria-pressed={timeOpen} onClick={()=>{if(!timeOpen)featureUsed('timeline');setTimeOpen(!timeOpen);setDays(0)}}><Icon name="history" size={18}/>{days?new Date(Date.now()-days*DAY).toLocaleDateString(locale,{month:"short",day:"numeric"}):t("Today")}</button>
       {timeOpen&&<div className="time-slider"><span>{t("{n}d ago",{n:30})}</span><input type="range" aria-label={t("History")} min="0" max="30" value={30-days} onChange={e=>setDays(30-Number(e.target.value))}/><span>{t("Today")}</span></div>}
      </div>
      <div className="reading">

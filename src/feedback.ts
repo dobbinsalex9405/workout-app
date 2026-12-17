@@ -7,7 +7,7 @@ import { setLocal } from './store';
  * phone and is resent on launch / when the app comes back to the front until it's delivered.
  * Only what you type is sent, plus the app build and platform. No workout data.
  */
-const ENDPOINT = 'https://alexs-laptop.tail1c2d96.ts.net:8443/feedback';
+export const ENDPOINT = 'https://alexs-laptop.tail1c2d96.ts.net:8443/feedback';
 const KEY = 'feedback.outbox';
 
 export type FeedbackCategory = 'bug' | 'idea' | 'other';

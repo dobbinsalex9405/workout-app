@@ -29,7 +29,9 @@ The sections below describe the earlier build. This candidate adds an opt-in loc
 
 RestWidget is embedded for iOS 16.2+. Normal resistance sets support authenticated adjustments and logging on 17+. Live Activity defaults off. The app process stages sets until WebKit can save them. Check duplicates, pending sets after background and force quit, permissions, mixed units, hidden timer, finishing and restoration on an actual phone. The unsigned workflow verifies bundle IDs only and never uploads. Signing uses MYO_BASE_ID and MYO_APP_ENTITLEMENTS so the extension does not inherit the main app ID or iCloud entitlement. Verify signing for the new extension separately.
 
-Before release, resolve the privacy page and iCloud eligibility for personal measurements, test destructive settings on synthetic data, confirm feedback reachability, capture a real iPhone walkthrough and replace the old store images after visual approval. Do not claim the old review recording represents this build. No social service or training data collection is part of this candidate.
+The December 17 release disables automatic cloud writes and preserves legacy restore. Usage reporting requires explicit permission, batches counters only, and can be turned off in Settings. Local reset includes weights and cardio. The switch for the new Lock Screen is under Experimental features (experiment.liveRest, default false). Earlier notes below are historical.
+
+Earlier checklist: resolve the privacy page and iCloud eligibility for personal measurements, test destructive settings on synthetic data, confirm feedback reachability, capture a real iPhone walkthrough and replace the old store images after visual approval. Do not claim the old review recording represents this build. No social service or training data collection is part of this candidate.
 
 ## 2. What the app is
 

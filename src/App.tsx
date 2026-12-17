@@ -10,6 +10,8 @@ import { PRFlash } from './components/PRFlash';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Icon, type IconName } from './components/Icon';
 import { checkForUpdate } from './update';
+import { Usage } from './components/Usage';
+import { featureUsed, sendUsageIfDue } from './usage';
 import { flushFeedback } from './feedback';
 import { LaunchIntro } from './components/LaunchIntro';
 import { CardioScreen } from './components/CardioProgress';
@@ -115,6 +117,7 @@ export default function App() {
       void readLiveSets().then(()=>autoEndStaleWorkout());
       void checkForUpdate();
       void flushFeedback();
+      void sendUsageIfDue();
     };
     check();
     const t = window.setInterval(check, 60000);
@@ -129,6 +132,7 @@ export default function App() {
   const go = (id: string) => {
     if(id!==tab && !window.dispatchEvent(new Event('change-myo-tab',{cancelable:true})))return;
     if (id === tab) main.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    if (tab !== id) featureUsed(id);
     setTab(id);
   };
 
@@ -165,6 +169,7 @@ export default function App() {
       <RestAlertSync />
       {!intro && !lang && <LangPicker />}
       {guide && !intro && lang && <Guide whatsNew={guide === 'whatsnew'} onClose={closeGuide} />}
+      {!intro && lang && !guide && !settings && !cardio && localStorage.getItem('whatsnew.seen') === WHATS_NEW_ID && <Usage prompt />}
       {intro && <LaunchIntro onDone={endIntro} />}
     </div>
   );

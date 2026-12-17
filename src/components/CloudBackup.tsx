@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useLocal } from '../store';
-import { backupNow, cloudSignedIn, cloudSupported, declineRestore, restoreFromCloud, type CloudState } from '../cloudBackup';
+import { cloudSignedIn, cloudSupported, declineRestore, restoreFromCloud, type CloudState } from '../cloudBackup';
 import { restAlertPermission, restAlertSupported } from '../restAlert';
+import { PLATFORM } from '../update';
 import { Icon } from './Icon';
 import { t } from '../i18n';
 
@@ -34,7 +35,7 @@ export function CloudRestoreOffer() {
           <button className="btn primary" disabled={busy} onClick={restore}>
             {busy ? t('Restoring…') : t('Restore')}
           </button>
-          <button className="btn secondary" disabled={busy} onClick={() => confirm(t("Keep this phone's data? The older iCloud backup will be replaced by it.")) && declineRestore()}>
+          <button className="btn secondary" disabled={busy} onClick={() => declineRestore()}>
             {t("Keep this phone's data")}
           </button>
         </div>
@@ -55,11 +56,6 @@ export function CloudBackupStatus() {
   }, []);
   if (!cloudSupported()) return null;
 
-  const now = async () => {
-    setBusy(true);
-    await backupNow(true);
-    setBusy(false);
-  };
   const restore = async () => {
     if (!confirm(t('This replaces ALL current data with the iCloud backup. Continue?'))) return;
     setBusy(true);
@@ -80,16 +76,8 @@ export function CloudBackupStatus() {
         </span>
         <small className="muted">{state.savedAt ? t('Saved {date}', { date: when(state.savedAt) }) : t('Not saved yet')}</small>
       </div>
-      <small className="muted">
-        {signedIn === false
-          ? t('Sign in to iCloud in the iPhone Settings app to turn this on.')
-          : t('Saved automatically to your own iCloud after each workout. Only you can see it, and it comes back if you reinstall or get a new iPhone.')}
-      </small>
-      {state.error && <div className="msg">{state.error === 'too-large' ? t('Your history is now too big for the iCloud backup. Use Export backup instead.') : t('Last iCloud backup failed: {err}', { err: state.error })}</div>}
-      <button className="btn secondary big" disabled={busy} onClick={now}>
-        {t('Back up to iCloud now')}
-      </button>
-      <button className="btn secondary big" disabled={busy} onClick={restore}>
+      <small className="muted">{t('Automatic iCloud saves are paused. Use Export backup to keep a current copy. Older backups are still available to restore.')}</small>
+      <button className="btn secondary big" disabled={busy || signedIn === false} onClick={restore}>
         {t('Restore from iCloud')}
       </button>
       {msg && <div className="msg">{msg}</div>}
@@ -99,7 +87,7 @@ export function CloudBackupStatus() {
 
 /** Settings card: alert when rest is over, even with the phone locked. */
 export function RestAlertSetting() {
-  const [live,setLive]=useLocal('rest.live',false)
+  const [live,setLive]=useLocal('experiment.liveRest',false)
   const [enabled, setEnabled] = useLocal('rest.alert', true);
   const [perm, setPerm] = useState<string>('');
   useEffect(() => {
@@ -107,6 +95,7 @@ export function RestAlertSetting() {
   }, []);
   if (!restAlertSupported()) return null;
   return (
+    <>
     <section className="card">
       <span className="label">{t('Rest timer alert')}</span>
       <div className="seg">
@@ -118,7 +107,17 @@ export function RestAlertSetting() {
         </button>
       </div>
       <small className="muted">{perm === 'denied' && enabled ? t('Notifications are off for MyoForge. Turn them on in your phone settings to get the alert.') : t('A notification when rest is over, even with the phone locked or the app closed.')}</small>
-      {enabled&&/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&<button role="switch" aria-checked={live} className={'toggle-row '+(live?'on':'')} onClick={()=>setLive(!live)}><span className="grow">{t('Live Activities')}<small>{t('Weight')} · {t('reps')} · {t('Rest')}</small></span>{t(live?'On':'Off')}</button>}
     </section>
+    {PLATFORM==='ios' && <section className="card">
+      <span className="label">{t('Experimental features')}</span>
+      <div className="row-between">
+        <b>{t('Live Activities')}</b>
+        <button type="button" role="switch" aria-checked={live} aria-label={t('Live Activities')}
+          className={'btn '+(live?'primary':'secondary')} onClick={()=>setLive(!live)}>{t(live?'On':'Off')}</button>
+      </div>
+      <small className="muted">{t('Lock Screen countdown on iOS 16.2+. On iOS 17+, authenticate to adjust and log normal weighted sets. Exercise, weight and reps may be visible while locked. Requires rest alerts.')}</small>
+      {!enabled && live && <b>{t('Rest timer alert')} · {t('Off')}</b>}
+    </section>}
+    </>
   );
 }
