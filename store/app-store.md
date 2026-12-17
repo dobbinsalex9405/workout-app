@@ -3,13 +3,13 @@
 Links (live after the next non-beta build deploys the site):
 - Privacy Policy URL: https://dobbinsalex9405.github.io/workout-app/privacy.html
 - Support URL: https://dobbinsalex9405.github.io/workout-app/support.html
-- Screenshots: iPhone 1206×2622 in `store/screenshots/en/`, iPad 13" 2064×2752 in `store/screenshots/ipad/`
+- The previous screenshots are archived in store/screenshots. Use only approved candidate captures for the new version.
 
 ## English (U.S.)
 
 **Name** (30): MyoForge
 **Subtitle** (30): Lift log, cardio & recovery
-**Promotional text** (170): Log sets in seconds, watch every lift climb, and see which muscles are recovered. Runs, rides and swims too. Private by design: your data never leaves your phone.
+**Promotional text** (170): Log a set, follow your rest timer, then see what you trained on a rotating muscle map. Track progress over time with optional coaching and no subscription.
 **Keywords** (100): workout,gym,log,weightlifting,strength,tracker,bodybuilding,progressive overload,PR,cardio,running
 **Category:** Health & Fitness (secondary: Sports)
 
@@ -26,30 +26,32 @@ SEE YOUR PROGRESS
 • New PRs celebrated the moment they happen
 • Stalled lifts flagged, with advice to break through
 
-KNOW WHAT'S RECOVERED
-• A body map shows fatigue and weekly volume for 19 muscles
-• Recovery estimates tell you when each muscle is ready to train hard again
+SEE YOUR TRAINING
+• View estimated fatigue and weekly volume for 20 muscle groups in 2D or 3D
+• Look back over 30 days and customize which muscles an exercise works
 
 CARDIO TOO
 • Log runs, rides, swims, hikes, rows and more
 • Distance by week, all-time totals, pace or speed, and personal bests
 
 MADE FOR YOU
-• Plans, 170 exercises and custom ones
+• Plans, 180 exercises and custom ones
 • Body-weight tracking: pull-ups and dips count your body weight
 • 6 accent colors, dark and light mode
 • 13 languages
 
 PRIVATE BY DESIGN
-Everything stays on your phone. No sign-up, no tracking. Export a backup whenever you like.
+No account or tracking. Your log lives on your device. On supported iPhones and iPads, MyoForge can save a copy in your own iCloud. You can export a backup anytime.
 
-**What's New (1.0):** First App Store release.
+**What's New (1.1 draft)**
+
+Explore a 3D muscle map, look back through 30 days of training, and paint primary and secondary muscles. Pair exercises into supersets, swap movements and try ten new EZ-bar variations. Turn on Trainer for suggestions based on your history. Rest alerts and optional Live Activities support workouts away from the app.
 
 ## Spanish (Mexico): add under App Information → Localizations
 
 **Nombre:** MyoForge
 **Subtítulo:** Pesas, cardio y recuperación
-**Texto promocional:** Registra series en segundos, mira cómo sube cada levantamiento y qué músculos ya se recuperaron. También carreras, bici y natación. Tus datos nunca salen de tu teléfono.
+**Texto promocional:** Registra series en segundos, mira cómo sube cada levantamiento y qué músculos ya se recuperaron. También carreras, bici y natación. Sin cuentas ni anuncios.
 **Palabras clave:** gimnasio,pesas,rutina,entrenamiento,fuerza,registro,musculación,progreso,récord,cardio,correr
 **Descripción:**
 MyoForge es un registro de gimnasio rápido y enfocado para hacerte más fuerte, sin cuentas, anuncios ni suscripciones.
@@ -65,7 +67,7 @@ MIRA TU PROGRESO
 • Detecta ejercicios estancados y te dice cómo superarlos
 
 SABE QUÉ ESTÁ RECUPERADO
-• Un mapa del cuerpo muestra la fatiga y el volumen semanal de 19 músculos
+• Un mapa del cuerpo muestra la fatiga y el volumen semanal de 20 grupos musculares
 • Estimaciones de recuperación para saber cuándo entrenar fuerte otra vez
 
 TAMBIÉN CARDIO
@@ -73,25 +75,18 @@ TAMBIÉN CARDIO
 • Distancia por semana, total histórico, ritmo o velocidad y tus mejores marcas
 
 HECHA PARA TI
-• Planes, 170 ejercicios y los tuyos propios
+• Planes, 180 ejercicios y los tuyos propios
 • Registro de peso corporal: dominadas y fondos cuentan tu peso
 • 6 colores de acento, modo oscuro y claro
 • 13 idiomas
 
 PRIVADA POR DISEÑO
-Todo se queda en tu teléfono. Sin registro, sin rastreo. Exporta una copia cuando quieras.
+Los registros se guardan en el dispositivo y se pueden copiar automáticamente a tu iCloud. Sin registro, sin rastreo. Exporta una copia cuando quieras.
 
-**Novedades (1.0):** Primera versión en el App Store.
+**Novedades (1.1)**
 
-## Answers for App Store Connect
+Mapa muscular 3D, historial de 30 días, superseries, sustituciones, nuevas variantes con barra EZ y entrenador opcional.
 
-- **Price:** Free. **Availability:** all countries (or United States only to start).
-- **Age rating:** everything "None"/"No" except Health or Wellness Topics → 9+.
-- **App Privacy:** Data collected: yes.
-  - *Contact Info → Name* and *Email Address* (only if the user types them in Feedback): App Functionality, linked to the user, no tracking.
-  - *User Content → Customer Support* (the feedback text): App Functionality, linked to the user, no tracking.
-  - Everything else: not collected.
-- **Export compliance:** already answered in the build (uses only standard HTTPS encryption).
-- **Sign-in required for review:** No.
-- **Review notes:** "No account needed. Tap Empty workout or a plan to start logging; the runner icon (top left) opens cardio. All data is stored on the device."
-- **Content rights:** no third-party content.
+## Preflight
+
+Verify privacy disclosures and the iCloud design before using this draft. Review the new walkthrough notes. Confirm content rights for the included Inter font (OFL) and adapted Mint mesh (CC0). Do not attach web footage as evidence of iPhone testing.

@@ -1,3 +1,4 @@
+import {TrainerSettings} from '../components/Trainer';
 import { useEffect, useRef, useState } from 'react';
 import { db, exportJSON, importJSON, initDB } from '../db';
 import { setLocal, useLocal } from '../store';
@@ -125,6 +126,7 @@ export function SettingsScreen({ onClose }: { onClose: () => void }) {
             <small className="muted">{t('One lighter set before your first working set, rounded to loadable plates. 60–80% is the evidence-backed range; one very light set did worst in testing.')}</small>
           </section>
 
+          <TrainerSettings />
           <RestAlertSetting />
 
           <section className="card">

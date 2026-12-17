@@ -1,30 +1,9 @@
-Response to Guideline 2.1 - Information Needed. Answers are numbered to match your request.
+MyoForge is a free strength and cardio log. There is no sign-in, subscription, user posting, shared workout feed or paid feature. A new installation starts with an empty personal log. Choose a language, then close the guide.
 
-1. SCREEN RECORDING
-Attached in App Review Information > Attachment. Recorded on a physical iPhone running the latest iOS, using this build (installed from TestFlight), with the developer's own workout history already in the app. It starts with launching the app (intro animation) and shows the typical flow: starting an empty workout, adding an exercise, choosing a set type, logging a warm-up set and Myo-reps sets, the rest timer, finishing the workout, then History, Plans, Progress (estimated 1-rep max for each exercise) and Body (muscle fatigue, recovery and weekly volume).
-The app has no account registration, login or account deletion (there are no accounts at all), no user-generated content shared with other users (so no reporting or blocking is needed), and no paid content or features.
+Start an empty workout on Workout. Tap Add exercise, search Bench Press and add it. Enter weight and reps and tap Log. The timer starts after each set. Use the arrows on an exercise to substitute a movement or pair it with another exercise in this session. Finish saves the session. Use Plans to create a routine or browse the exercise library. The runner in the top bar opens Cardio.
 
-2. PURPOSE, TARGET AUDIENCE, PROBLEM AND VALUE
-MyoForge is a workout log for people who lift weights, from beginners to experienced lifters, who also want to track cardio.
-Problem: it is hard to remember what you lifted last time and to tell whether you are actually progressing or how recovered each muscle is.
-Value: each new set is pre-filled from the previous session, estimated 1-rep max and personal records are tracked automatically, stalled lifts are flagged with advice, and a body map shows fatigue, weekly volume and when each muscle is recovered. Runs, rides, swims and other cardio can be logged too. It is free, with no ads, and all data stays on the device.
+Progress shows recorded lifts and their estimated strength. Tap a lift to view its history. Body opens an interactive map. Choose 2D or 3D, tap a muscle for details, or use Paint muscles to edit an exercise. Tap Today to review earlier days. These are estimates based on logged workouts, for general fitness use.
 
-3. SETUP AND ACCESSING THE MAIN FEATURES
-No login, credentials, account or sample files are needed.
-- Launch the app: after a short intro animation, pick a language; a brief guide follows.
-- Workout tab: tap "Empty workout" (or start a plan), add an exercise, then tap Log to record each set (weight x reps). A rest timer starts after each set. A set that beats a previous best shows a "New PR!" animation. Tap Finish to save the workout.
-- Runner icon (top left of the Workout tab): log cardio.
-- Progress tab: trends, estimated 1-rep max, records and stalled lifts.
-- Body tab: muscle map with fatigue, weekly volume and "Recovered in".
-- History tab: past workouts. Plans tab: saved routines.
-- Settings: appearance, language, backup export/import, and a Feedback form.
+Settings contains optional Trainer suggestions. They require training history. Settings also offers a rest alert and an optional Live Activity on compatible iPhones. Allow notifications and Live Activities, log a normal weighted set, then lock the screen. The countdown uses the system clock. Interactive adjustments and logging for standard resistance sets require iOS 17 or later and system authentication.
 
-4. EXTERNAL SERVICES, TOOLS OR PLATFORMS
-None are used to deliver the core functionality. There is no account or authentication service, no analytics, no ads, no payment processor, no AI service and no third-party data provider. All workout data is stored only on the device.
-The only network use: the optional Feedback form in Settings sends the typed message, an optional name/email the user chooses to enter, and the app build number over HTTPS to a small server run by the developer (reached through Tailscale Funnel). If it cannot be reached, the message waits on the device and is sent later; nothing else depends on it. Links in the in-app "Science" notes open PubMed/PMC articles in the browser.
-
-5. REGIONAL DIFFERENCES
-None. The app functions the same in all regions. Only the interface language differs, and the user chooses it.
-
-6. REGULATED INDUSTRY OR PROTECTED THIRD-PARTY MATERIAL
-Not applicable. MyoForge is a general fitness log, not a medical device, and gives no medical advice. It contains no protected third-party material.
+The log is on the device. On supported iOS builds, automatic backup uses the user's own iCloud account. Optional feedback sends the text, optional contact details and build number to the developer over HTTPS. No customer workouts are sent to a coaching service.

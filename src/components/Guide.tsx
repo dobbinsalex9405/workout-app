@@ -34,7 +34,7 @@ const GUIDE: Page[] = [
     body: (
       <>
         <P k="A workout tracker built on exercise science. It logs your lifts, shows what each muscle has done, and learns how you train." />
-        <P k="Everything stays on your phone. Swipe through for the 1-minute tour, or tap Skip." />
+        <P k={cloudSupported()?'Your data lives on this phone and is copied to your iCloud automatically. Settings → Export backup makes an extra copy.':'Your data lives only on this phone. Use Settings → Export backup now and then.'} />
       </>
     ),
   },
@@ -131,7 +131,7 @@ const GUIDE: Page[] = [
     body: (
       <L
         items={[
-          'Tap the **runner** in the top left to log a run, ride, swim, hike or other cardio: time, distance, and optionally climb, heart rate and calories.',
+          'Cardio',
           'See distance by week and in total, your pace or speed over time, and your bests.',
           'Log your body weight and calories are estimated for you.',
         ]}
@@ -155,19 +155,14 @@ const GUIDE: Page[] = [
 ];
 
 /** Bump when there's a new "What's new" to show. */
-export const WHATS_NEW_ID = 'myoforge-2';
+export const WHATS_NEW_ID = 'myoforge-3';
 
 const WHATS_NEW: Page = {
   icon: 'star',
   title: "What's new",
   body: (
     <L
-      items={[
-        '**Cardio:** tap the **runner** in the top left to log runs, rides, swims, hikes and more. See your distance by week, all-time total, pace and bests.',
-        '**Body weight:** track it in Progress. Pull-ups, dips, push-ups and other body-weight exercises count your weight plus anything you add (or subtract for assisted).',
-        '**Your colors:** Settings → Appearance has 6 accent colors and a light mode.',
-        '**Rest timer** after each set, and **170 exercises** in the library.',
-      ]}
+      items={['Body map','Paint muscles','Trainer','Superset','Substitute',...(cloudSupported()?['Live Activities']:[])]}
     />
   ),
 };

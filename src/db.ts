@@ -30,6 +30,7 @@ export async function initDB() {
   await migrateSeedV2();
   await migrateSeedV3();
   await addMissingSeeds('seed.v4');
+  await addMissingSeeds('seed.v5');
   await migratePRsV2();
   await migrateBodyweightV1();
   // One-time: seed "My exercises" with everything already in a plan or with logged sets.

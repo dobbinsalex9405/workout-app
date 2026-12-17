@@ -83,6 +83,7 @@ export async function loadLang() {
 
 /** Translate. `{name}` placeholders are filled from `vars`. */
 export function t(en: string, vars?: Record<string, string | number>): string {
+  if(lang!=='en'&&en.startsWith('EZ-Bar ')&&en!=='EZ-Bar Curl'&&!DICT[en])return 'EZ · '+t(en.slice(7));
   let s = previewWords[lang]?.[en] ?? DICT[en] ?? en;
   if (vars) for (const k in vars) s = s.split(`{${k}}`).join(String(vars[k]));
   return s;

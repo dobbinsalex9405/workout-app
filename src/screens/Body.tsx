@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db';
 import { useLocal } from '../store';
-import { t } from '../i18n';
+import { t,locale } from '../i18n';
 import { DAY, fmtAgo, fmtHours, muscleStats, type MuscleStat } from '../calc';
 import { MUSCLES, MUSCLE_IDS, VOLUME_TARGET, volumeBand } from '../science';
 import type { Muscle } from '../types';
@@ -20,6 +20,8 @@ export function BodyScreen() {
   const [range, setRange] = useLocal<number>('body.range', 7);
   const [sel, setSel] = useLocal<Muscle | null>('body.sel', null);
 
+  const [days,setDays]=useState(0)
+  const [timeOpen,setTimeOpen]=useState(false)
   const [tick, refresh] = useState(0);
   useEffect(()=>{
     const update=()=>{if(!document.hidden)refresh(n=>n+1)}
@@ -29,11 +31,12 @@ export function BodyScreen() {
     return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',update);window.removeEventListener('pageshow',update)}
   },[])
   const data = useLiveQuery(async () => {
-    const since = Date.now() - Math.max(range, 14) * DAY;
+    const now=Date.now()-days*DAY;
+    const since = now - Math.max(range, 14) * DAY;
     const [sets, exs] = await Promise.all([db.sets.where('ts').above(since).toArray(), db.exercises.toArray()]);
     const exMap = new Map(exs.map((e) => [e.id!, e]));
-    return { stats: muscleStats(sets, exMap, Date.now(), range), exMap };
-  }, [range,tick]);
+    return { stats: muscleStats(sets, exMap, now, range), exMap };
+  }, [range,tick,days]);
 
 
   const [paint,setPaint]=useState(false)
@@ -64,7 +67,7 @@ export function BodyScreen() {
 
   const isFatigue=mode==='fatigue'
   const val=(m:Muscle)=>isFatigue?Math.round(stats[m].fatigue*100)+'%':stats[m].perWeek.toFixed(1)
-  const detail=s&&sel?<MuscleDetail key={sel} m={sel} s={s} mode={mode} range={range} exName={id=>t(exMap.get(id)?.name??'?')} onClose={()=>setSel(null)}/>:null
+  const detail=s&&sel?<MuscleDetail key={sel} days={days} m={sel} s={s} mode={mode} range={range} exName={id=>t(exMap.get(id)?.name??'?')} onClose={()=>setSel(null)}/>:null
   const info=isFatigue?t('Fatigue rises with each hard set and fades over ~2–3 days (longer after sets to failure). It is a guide built from recovery research, not a measurement.'):t('Synergist sets count as half. 10–20 hard sets per muscle per week is the best-supported range for growth.')
   return <div className="atlas">
    {paint?<PaintWorkspace exercises={Array.from(exMap.values())} onClose={done=>{setPaint(false);setSaved(done);setSel(null)}}/>:<>
@@ -77,8 +80,11 @@ export function BodyScreen() {
       </div>
       <button className="btn primary paint-action" onClick={()=>{setPaint(true);setSel(null);setHover(null)}}><Icon name="brush" size={19}/>{t('Paint muscles')}</button>
     </div>
-    <div className="atlas-grid">
-     <BodyMap aim={aim} values={values} selected={sel} onHover={setHover} describe={val} onSelect={m=>{setHover(null);setSel(m===sel?null:m)}}/>
+    <div className={"atlas-grid "+(timeOpen?"with-time":"")}>
+     <div className="studio"><BodyMap aim={aim} values={values} selected={sel} onHover={setHover} describe={val} onSelect={m=>{setHover(null);setSel(m===sel?null:m)}}/>
+     <button className="history-toggle" aria-label={t("History")} aria-pressed={timeOpen} onClick={()=>{setTimeOpen(!timeOpen);setDays(0)}}><Icon name="history" size={18}/>{days?new Date(Date.now()-days*DAY).toLocaleDateString(locale,{month:"short",day:"numeric"}):t("Today")}</button>
+      {timeOpen&&<div className="time-slider"><span>{t("{n}d ago",{n:30})}</span><input type="range" aria-label={t("History")} min="0" max="30" value={30-days} onChange={e=>setDays(30-Number(e.target.value))}/><span>{t("Today")}</span></div>}
+     </div>
      <div className="reading">
       {detail&&!mobile?<div className="focus-sheet">{detail}</div>:<>
        <div className="read-head">
@@ -111,7 +117,7 @@ export function BodyScreen() {
   </div>
 }
 
-function MuscleDetail({ m, s, mode, range, exName, onClose }: { m: Muscle; s: MuscleStat; mode: MapMode; range: number; exName: (id: number) => string; onClose: () => void }) {
+function MuscleDetail({ days,m, s, mode, range, exName, onClose }: { days:number; m: Muscle; s: MuscleStat; mode: MapMode; range: number; exName: (id: number) => string; onClose: () => void }) {
   const band = volumeBand(s.perWeek);
   const tips: string[] = [];
   if(s.lastTs) tips.push(t('Fatigue rises with each hard set and fades over ~2–3 days (longer after sets to failure). It is a guide built from recovery research, not a measurement.'));
@@ -145,7 +151,7 @@ function MuscleDetail({ m, s, mode, range, exName, onClose }: { m: Muscle; s: Mu
       </div>
       <div className="kv">
         <span>{t('Last trained')}</span>
-        <b>{fmtAgo(s.lastTs)}</b>
+        <b>{fmtAgo(s.lastTs,Date.now()-days*DAY)}</b>
       </div>
       <div className="kv">
         <span>{t('Sessions, last 7 days')} · {t('Primary')}</span>

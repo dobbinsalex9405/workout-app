@@ -50,15 +50,15 @@ function simulate({ sessions = 12, trueLoss, noise = 0.012, toFailure = true, ba
   return sets;
 }
 
-function evaluate(name, sets, { trueScale, trueLoss, toFailure = true, logRir = false, rirError = 0 } = {}) {
+function evaluate(name, sets, { trueScale, trueLoss, toFailure = true, logRir = false, rirError = 0, noise = 0.012 } = {}) {
   const p = F.fatigueProfile(sets);
   // Out-of-sample check on fresh sessions from the same lifter: how often is reality inside the range?
   let inside = 0;
   let total = 0;
   const errs = [];
   if (trueLoss && p.status === 'ready') {
-    const fresh = simulate({ sessions: 30, trueLoss, startId: 9, toFailure, logRir, rirError });
-    for (const t of F.extractTransitions(fresh)) {
+    const fresh = simulate({ sessions: 30, trueLoss, startId: 9, toFailure, logRir, rirError, noise });
+    for (const t of F.extractTransitions(fresh, true)) {
       const pred = F.predictReps(p.scale, t.prev, t.restS, t.next.weight);
       const r = F.predictionRange(p, pred);
       total++;
@@ -86,13 +86,13 @@ const flat = (r) => 0.045 * Math.pow(120 / r, 0.3);
 results.push(['flat', evaluate('different curve shape', simulate({ trueLoss: flat }), { trueLoss: flat })]);
 // Very inconsistent lifter.
 const noisy = (r) => P(r);
-results.push(['noisy', evaluate('very inconsistent day to day', simulate({ trueLoss: noisy, noise: 0.05 }), { trueLoss: noisy })]);
+results.push(['noisy', evaluate('very inconsistent day to day', simulate({ trueLoss: noisy, noise: 0.05 }), { trueLoss: noisy, noise: 0.05 })]);
 // Stops at 8 but logs RIR (with realistic ±1 rep guessing error): should read true fatigue.
 const t13 = (r) => 1.3 * P(r);
 results.push(['rir', evaluate('stops at 8, logs RIR (±1 guess)', simulate({ trueLoss: t13, toFailure: false, logRir: true, rirError: 1 }), { trueScale: 1.3, trueLoss: t13, toFailure: false, logRir: true, rirError: 1 })]);
 results.push(['norir', evaluate('stops at 8, no RIR', simulate({ trueLoss: t13, toFailure: false }), { trueScale: 1.3, trueLoss: t13, toFailure: false })]);
 // Wildly inconsistent: must be hidden rather than confidently wrong.
-results.push(['chaos', evaluate('chaotic (±10% set to set)', simulate({ trueLoss: noisy, noise: 0.1 }), { trueLoss: noisy })]);
+results.push(['chaos', evaluate('chaotic (±10% set to set)', simulate({ trueLoss: noisy, noise: 0.1 }), { trueLoss: noisy, noise: 0.1 })]);
 // Always stops at 8 reps: no evidence of fatigue, must not claim to know.
 results.push(['target', evaluate('stops at target reps (8,8,8)', simulate({ trueLoss: (r) => P(r), toFailure: false }), { trueLoss: (r) => P(r), toFailure: false })]);
 // Logs everything after the workout: rest unknown, must not learn from it.
@@ -106,6 +106,11 @@ const check = (ok, msg) => {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${msg}`);
 };
 const get = (k) => results.find((r) => r[0] === k)[1];
+const alternating = Array.from({length:12},(_,id)=>[10,8,10].map((reps,i)=>({
+  id:id*3+i,workoutId:id+1,exerciseId:1,weight:80,reps,type:'normal',ts:id*86400000+i*145000
+}))).flat();
+check(F.extractTransitions(alternating, true).length === 24, 'Rebounds count in evaluation');
+check(F.fatigueProfile(alternating).status === 'noisy', 'Do not forecast consistently missed rebounds');
 for (const s of [0.6, 1.0, 1.6]) {
   const r = get('scale ' + s);
   check(r.p.status === 'ready', `tires ×${s}: becomes ready`);

@@ -97,7 +97,8 @@ export function RestAlertSync() {
     const resume=()=>{if(!document.hidden){sync();syncRestAlert(restEnd({lastTs,total,hiddenFor,enabled,now:Date.now()}))}}
     sync()
     document.addEventListener('visibilitychange',resume)
-    return ()=>document.removeEventListener('visibilitychange',resume)
+    window.addEventListener('pair-change',sync)
+    return ()=>{document.removeEventListener('visibilitychange',resume);window.removeEventListener('pair-change',sync)}
   },[lastTs,total,hiddenFor,enabled,unit,live])
   return null;
 }

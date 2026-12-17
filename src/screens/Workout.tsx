@@ -1,3 +1,4 @@
+import {Options,Coach,StepUp,useTrainer,type Pairs} from '../components/Trainer';
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { BodyWeightPrompt } from '../components/BodyWeight';
@@ -147,6 +148,7 @@ function Idle() {
       <UpdateBanner />
       <CloudRestoreOffer />
       <AutoEndedNote />
+      <Coach plans={plans} start={plan=>void startWorkout({plan})}/>
       <section className="card hero">
         <div className="weights" />
         <span className="label">{new Date().toLocaleDateString(locale,{weekday:'long',month:'short',day:'numeric'})}</span>
@@ -211,6 +213,7 @@ function Active({ workout, unit }: { workout: Workout; unit: Unit }) {
         await db.plans.update(plan.id!, { exerciseIds: [...workout.exerciseIds] });
       }
     }
+    localStorage.removeItem('pair.'+workout.id);
     await db.workouts.update(workout.id!, { endedAt: Date.now() });
     void backupNow();
   };
@@ -252,6 +255,10 @@ function Active({ workout, unit }: { workout: Workout; unit: Unit }) {
 }
 
 function ExerciseCard({ workout, exId, unit }: { workout: Workout; exId: number; unit: Unit }) {
+  const [options,showOptions]=useState(false)
+  const [trainer]=useTrainer()
+  const [pairs,setPairs]=useLocal<Pairs>('pair.'+workout.id,{})
+  const partner=workout.exerciseIds.includes(pairs[exId])?pairs[exId]:0
   const [warmPct] = useLocal('warmupPct', WARMUP_DEFAULT_PCT);
   const [stallOpen, setStallOpen] = useState(false);
   const [focus, setFocus] = useLocal<number | null>('workout.focus', null);
@@ -265,6 +272,7 @@ function ExerciseCard({ workout, exId, unit }: { workout: Workout; exId: number;
   // Arrived here from "Log" in My exercises: bring this card into view and pulse it once.
   const focused = useRef(false);
   useEffect(() => {
+    if (focus!==exId)focused.current=false;
     if (focus !== exId || !ex || focused.current) return;
     focused.current = true;
     window.setTimeout(() => {
@@ -333,6 +341,7 @@ function ExerciseCard({ workout, exId, unit }: { workout: Workout; exId: number;
     if (draft.t === 'drop' || draft.t === 'myo') setDraft({ w: '', r: '', t: draft.t, parent: id });
     // After a warm-up, clear so the working-weight hint comes back; otherwise keep values for the next set.
     else setDraft(draft.t === 'warmup' ? { w: '', r: '', t: 'normal' } : { w: wStr, r: rStr, t: draft.t });
+    if(partner && draft.t==='normal')setFocus(partner)
     if (prs.length) showPR({ exercise: ex?.name ?? '', kinds: [], detail: `${fmtLoadU({ weight: kg, bw }, unit)} × ${reps}` });
   };
 
@@ -350,6 +359,7 @@ function ExerciseCard({ workout, exId, unit }: { workout: Workout; exId: number;
 
   const removeExercise = async () => {
     if (sets.length && !confirm(sets.length === 1 ? t('Remove {name} and its 1 logged set from this workout?', { name: t(ex?.name ?? '') }) : t('Remove {name} and its {n} logged sets from this workout?', { name: t(ex?.name ?? ''), n: sets.length }))) return;
+    if(partner){const copy={...pairs};delete copy[exId];delete copy[partner];setPairs(copy)}
     await db.sets.where('workoutId').equals(workout.id!).and((s) => s.exerciseId === exId).delete();
     await db.workouts.update(workout.id!, { exerciseIds: workout.exerciseIds.filter((i) => i !== exId) });
   };
@@ -366,11 +376,12 @@ function ExerciseCard({ workout, exId, unit }: { workout: Workout; exId: number;
           </div>
           <small className="muted ellipsis">{ex?.primary.map((m) => t(MUSCLES[m].name)).join(' · ')}</small>
         </div>
-        {stall.stalled && (
+        {trainer!=='off'&&stall.stalled && (
           <button className="badge warn tap" onClick={() => setStallOpen(true)}>
             <Icon name="alert" size={13} /> {t('Stalled')}
           </button>
         )}
+        <button className={partner?"icon-btn paired":"icon-btn"} aria-label={t("Superset")+" / "+t("Substitute")} onClick={()=>showOptions(true)}><Icon name="swap" size={18}/></button>
         <button className="icon-btn" aria-label={t('Edit exercise')} onClick={() => setEditing(true)}>
           <Icon name="edit" size={17} />
         </button>
@@ -440,7 +451,9 @@ function ExerciseCard({ workout, exId, unit }: { workout: Workout; exId: number;
       )}
 
       {isBW && bwKg == null && <BodyWeightPrompt unit={unit} />}
-      {!head && draft.t !== 'warmup' && <FatigueHint all={all} today={sets} draftW={draft.w} hintW={hintW} draftR={draft.r} unit={unit} bwKg={isBW ? bwKg : undefined} />}
+      {partner>0&&<button className="btn ghost sm" onClick={()=>setFocus(partner)}>{t("Superset")} · #{workout.exerciseIds.indexOf(partner)+1} <Icon name="chevron" size={16}/></button>}
+      {ex&&!working.length&&!draft.w&&!draft.r&&draft.t==="normal"&&<StepUp sets={others} exercise={ex} unit={unit} apply={(w,r)=>setDraft({w,r,t:"normal"})}/>}
+      {trainer!=="off"&&!head && draft.t !== 'warmup' && <FatigueHint all={all} today={sets} draftW={draft.w} hintW={hintW} draftR={draft.r} unit={unit} bwKg={isBW ? bwKg : undefined} />}
 
       {head && (
         <div className={`chain-bar ${head.type}`}>
@@ -481,6 +494,7 @@ function ExerciseCard({ workout, exId, unit }: { workout: Workout; exId: number;
         </button>
       </div>
 
+      {options&&<Options workout={workout} id={exId} pairs={pairs} setPairs={setPairs} used={!!sets.length} close={()=>showOptions(false)}/>}
       {stallOpen && <StallSheet exId={exId} onClose={() => setStallOpen(false)} />}
       {editing && <ExerciseSheet id={exId} onClose={() => setEditing(false)} />}
       {typeOpen && (

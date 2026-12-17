@@ -23,6 +23,14 @@ The owner doesn't read code. They notice when something feels off and depend on 
 - **Commit or push only when the owner asks.** Work on a branch for big changes.
 - The App Store API key (.p8) is handled by the owner; never read it. It's stored as a GitHub secret.
 
+## Candidate changes on release/myoforge-lockscreen (not released)
+
+The sections below describe the earlier build. This candidate adds an opt-in local trainer, session pairing, substitutions, 180 seeded exercises, a 30-day timeline and 2D/3D muscle selection. The additional CSS is in forge.css and atlas.css. Exercise variations use seed.v5. Existing storage keys are retained. New keys include trainer.mode, coach.hide, pair.{workoutId}, rest.live, body.dimension and paint.exercise. The chart converts screen points through the SVG transform. Recovery includes all remaining load. The next-set replay includes capacity rebounds.
+
+RestWidget is embedded for iOS 16.2+. Normal resistance sets support authenticated adjustments and logging on 17+. Live Activity defaults off. The app process stages sets until WebKit can save them. Check duplicates, pending sets after background and force quit, permissions, mixed units, hidden timer, finishing and restoration on an actual phone. The unsigned workflow verifies bundle IDs only and never uploads. Signing uses MYO_BASE_ID and MYO_APP_ENTITLEMENTS so the extension does not inherit the main app ID or iCloud entitlement. Verify signing for the new extension separately.
+
+Before release, resolve the privacy page and iCloud eligibility for personal measurements, test destructive settings on synthetic data, confirm feedback reachability, capture a real iPhone walkthrough and replace the old store images after visual approval. Do not claim the old review recording represents this build. No social service or training data collection is part of this candidate.
+
 ## 2. What the app is
 
 MyoForge is a gym log for people who lift and also do cardio. **Free, no accounts, no ads, no tracking.** Data lives on the phone (plus an automatic copy in the user's own iCloud from 1.1).

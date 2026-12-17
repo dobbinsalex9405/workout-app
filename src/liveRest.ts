@@ -50,7 +50,9 @@ export async function refreshLive(enabled:boolean,total:number,hiddenFor:number,
  if(!enabled||!w||!last||last.ts===hiddenFor||Date.now()-last.ts>=3600000)return native.sync({last:0})
  const ex=await db.exercises.get(last.exerciseId)
  if(!ex)return native.sync({last:0})
- const canLog=ex.load!=='bodyweight'&&last.type==='normal'&&!last.parent
+ let isPaired=false
+ try{isPaired=!!JSON.parse(localStorage.getItem('pair.'+w.id)??'{}')[last.exerciseId]}catch{}
+ const canLog=!isPaired&&ex.load!=='bodyweight'&&last.type==='normal'&&!last.parent
  return native.sync({last:last.ts,seconds:total,unit,workout:w.id,exercise:last.exerciseId,
    label:t(ex.name),weight:Number(fmtW(last.weight,unit)),reps:last.reps,canLog,
    count:entries.filter(s=>s.exerciseId===ex.id&&s.type!=='warmup'&&!s.parent).length,
